@@ -697,6 +697,15 @@ if (/[?&]embed\b/.test(location.search)) document.documentElement.classList.add(
     .pg-tip.on { pointer-events: auto; }
     .pg-custom { right: 10px; left: 10px; width: auto; }
   }
+  /* on the homepage's table, phones held upright: the header pill sets the page's side edges (16px in), and the table
+     keeps to them. On the left Frida's photo, her cards, the deck and your frame line up with the pill's left edge; on the
+     right the penalties and your frame with its right edge (Vilmar, 29 Nov 2026) */
+  @media (max-width: 760px) and (min-height: 521px) {
+    html.embed .pg-board { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+    html.embed .pg-table { padding-left: 0; padding-right: 0; }
+    html.embed #board .seat:not([data-p="0"]) { padding-left: 0; padding-right: 0; }
+    html.embed #board .seat:not([data-p="0"]) .av { margin-left: var(--bw-2); } /* the photo's ring is drawn outside it: in by the ring, its edge lines up */
+  }
   @media (prefers-reduced-motion: reduce) {
     .pg-hand .pc, .pg-tip, .meter i { transition: none; }
     .pg-hand .pc.glow, .pg-pop-card { animation: none; }
