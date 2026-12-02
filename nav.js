@@ -77,7 +77,7 @@
     '</div>' +
     '<div class="nav-menu-footer-right">Made with ' +
       '<svg class="nmf-heart" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>' +
-      ' by Vilmar Morgan <span class="nmf-ver" title="Version of this site">1.21</span></div>';
+      ' by Vilmar Morgan <span class="nmf-ver" title="Version of this site">1.22</span></div>';
 
   if (menu && !menu.querySelector('.nav-menu-footer')) {
     var footer = document.createElement('div');
