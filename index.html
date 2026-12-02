@@ -1874,7 +1874,7 @@ body.compact-head .ctl { display: none; }
         <p class="parody">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</p>
         <div class="foot-row">
           <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
-          <span class="ver" title="Version of this page">1.21</span>
+          <span class="ver" title="Version of this page">1.22</span>
           <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
         </div>
       </footer>
@@ -1889,7 +1889,7 @@ body.compact-head .ctl { display: none; }
     <p class="parody">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</p>
     <div class="foot-row">
       <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
-      <span class="ver" title="Version of this page">1.21</span>
+      <span class="ver" title="Version of this page">1.22</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
@@ -2818,6 +2818,20 @@ viewport.addEventListener('touchmove', (e) => {
 }, { passive: true });
 viewport.addEventListener('touchend', () => endDrag());
 viewport.addEventListener('contextmenu', (e) => e.preventDefault());
+// A mouse wheel or trackpad moves the canvas too, as dragging does (Vilmar, 2 Dec 2026): up and down, and sideways with a
+// trackpad or with Shift held. Pinch-zoom (ctrl + wheel) is left to the browser.
+viewport.addEventListener('wheel', (e) => {
+  if (e.ctrlKey) return;
+  e.preventDefault();
+  const unit = e.deltaMode === 1 ? parseFloat(getComputedStyle(document.documentElement).fontSize) : e.deltaMode === 2 ? window.innerHeight : 1; // lines or pages, as pixels
+  let dx = e.deltaX * unit, dy = e.deltaY * unit;
+  if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+  if (momentumRAF) cancelAnimationFrame(momentumRAF);
+  momentumActive = false; introNudgeCancelled = true;
+  camX += dx; camY += dy;
+  render();
+  hint.classList.add('hidden');
+}, { passive: false });
 
 // ── Discourage casual video saving/downloading across the whole site ──
 // Removes the right-click "Save Video As / Copy Video / Open in New Tab" menu,
