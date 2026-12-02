@@ -10,4 +10,7 @@
 /* the hero's own copy, under Explore the cards (Vilmar, 2 Dec 2026): lighter, no rule above it */
 .site-foot.in-hero { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; border-top: 0; padding: var(--sp-3) var(--sp-6) var(--sp-4); gap: var(--sp-1); font-size: var(--fs-xs); }
 @media (max-width: 600px) { .site-foot.in-hero { padding-left: var(--sp-4); padding-right: var(--sp-4); } } /* phones: the pill's side edges */
+.site-foot.in-hero.at-title { max-width: none; margin: 0; padding-left: 0; padding-right: 0; } /* placed by script, under the title's letters */
+.site-foot.in-hero.one-line { display: flex; flex-wrap: nowrap; align-items: baseline; justify-content: space-between; gap: var(--sp-6); white-space: nowrap; }
+.site-foot.in-hero.one-line .foot-row { display: contents; }
 .site-foot .made svg { width: var(--sp-3); height: var(--sp-3); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
