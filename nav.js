@@ -72,11 +72,12 @@
   var FOOTER_HTML =
     '<div class="nav-menu-footer-left">' +
       '<span class="nmf-copy">©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>' +
+      '<span class="nmf-note">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</span>' +
       '<span class="nmf-note">Please note: The videos shown on this site may include behind-the-scenes moments from the early building stages of Pupcup. The cards you see in those videos may be prototypes and not the final product.</span>' +
     '</div>' +
     '<div class="nav-menu-footer-right">Made with ' +
       '<svg class="nmf-heart" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>' +
-      ' by Vilmar Morgan</div>';
+      ' by Vilmar Morgan <span class="nmf-ver" title="Version of this site">1.20</span></div>';
 
   if (menu && !menu.querySelector('.nav-menu-footer')) {
     var footer = document.createElement('div');
