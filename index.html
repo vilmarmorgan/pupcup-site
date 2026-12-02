@@ -1874,7 +1874,7 @@ body.compact-head .ctl { display: none; }
         <p class="parody">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</p>
         <div class="foot-row">
           <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
-          <span class="ver" title="Version of this page">1.20</span>
+          <span class="ver" title="Version of this page">1.21</span>
           <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
         </div>
       </footer>
@@ -1889,7 +1889,7 @@ body.compact-head .ctl { display: none; }
     <p class="parody">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</p>
     <div class="foot-row">
       <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
-      <span class="ver" title="Version of this page">1.20</span>
+      <span class="ver" title="Version of this page">1.21</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
@@ -4559,13 +4559,49 @@ init();
   var M = {};
   function isPhone() { return getComputedStyle(stage).getPropertyValue('--phone').trim() === '1'; } // set by the phone rules in the CSS
   function boxBottom() { var b = -1e9; [].forEach.call(box.children, function (n) { if (n.classList.contains('f')) b = Math.max(b, n.getBoundingClientRect().bottom); }); return b; }
-  function measure() {
+  // the outer edges of the title's letters, not of their boxes: the first letter's ink on the left, the last's on the right,
+  // across both lines (desktop). Read from the letter itself, drawn on a canvas and scanned: the browser's own ink metrics
+  // (measureText's bounding box) came out 3px wide of the letters at 1544px wide
+  var INK = {}, INK_ROOM = 1.6, INK_ALPHA = 40; // the canvas, as a share of the letter's size; the faintest pixel counted as ink
+  function glyphInk(ch, font, size) {
+    var key = font + ch; if (INK[key]) return INK[key];
+    var n = Math.ceil(size * INK_ROOM), x0 = Math.ceil(size * (INK_ROOM - 1)), cv = document.createElement('canvas'); cv.width = n + x0; cv.height = n;
+    var c = cv.getContext('2d'); c.font = font; c.fillStyle = 'black'; c.textBaseline = 'middle'; c.fillText(ch, x0, n / 2);
+    var d = c.getImageData(0, 0, cv.width, n).data, l = Infinity, r = -Infinity;
+    for (var y = 0; y < n; y++) for (var x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > INK_ALPHA) { if (x < l) l = x; if (x > r) r = x; }
+    return (INK[key] = { l: l - x0, r: r + 1 - x0 });
+  }
+  function titleInk() {
+    var l = Infinity, r = -Infinity;
+    [l1, l2].forEach(function (ln) {
+      var ws = ln.querySelectorAll('.w'), ends = [[ws[0].firstChild, 0], [ws[ws.length - 1].firstChild, ws[ws.length - 1].firstChild.length - 1]];
+      ends.forEach(function (e, i) {
+        var rg = document.createRange(); rg.setStart(e[0], e[1]); rg.setEnd(e[0], e[1] + 1);
+        var box = rg.getBoundingClientRect(), cs = getComputedStyle(e[0].parentNode), size = parseFloat(cs.fontSize);
+        var g = glyphInk(e[0].data[e[1]].toUpperCase(), cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily, size);
+        if (i) r = Math.max(r, box.left + g.r); else l = Math.min(l, box.left + g.l);
+      });
+    });
+    return { l: l, r: r };
+  }
+  // the hero's footer: on wider screens one line, its ends lined up with the title's letters (Vilmar, 2 Dec 2026);
+  // on phones, or where one line won't fit, the stacked footer at the page's edges
+  function heroFootLayout() {
+    var on = !M.phone;
+    heroFoot.classList.toggle('at-title', on);
+    if (!on) { heroFoot.style.left = ''; heroFoot.style.width = ''; heroFoot.classList.remove('one-line'); return; }
+    var ink = titleInk(); heroFoot.style.left = ink.l + 'px'; heroFoot.style.width = (ink.r - ink.l) + 'px';
+    heroFoot.classList.add('one-line');
+    if (heroFoot.scrollWidth > heroFoot.clientWidth + 1) heroFoot.classList.remove('one-line');
+  }
+  function measure(again) {
     M.sp4 = cssPx('var(--sp-4)'); M.sp8 = cssPx('var(--sp-8)'); M.bob = cssPx('var(--sp-1-5)'); M.tau = ms('--dur-150');
     // the title: size LET'S PLAY to fit, then PUPCUP to the same width
     var probe = cssPx('var(--fs-10xl)');
     stage.style.setProperty('--hero-foot-h', heroFoot.offsetHeight + 'px'); // Explore sits just above the hero's footer
     // desktop: LET'S PLAY / PUPCUP, PUPCUP set to the width of LET'S PLAY. Phones: LET'S / PLAY / PUP / CUP, each word to the full width
     M.phone = isPhone();
+    heroFootLayout(); stage.style.setProperty('--hero-foot-h', heroFoot.offsetHeight + 'px');
     var words = [].slice.call(title.querySelectorAll('.w')), lines = M.phone ? words : [l1, l2];
     title.classList.toggle('stacked', M.phone);
     title.style.setProperty('--tfs', probe + 'px');
@@ -4587,6 +4623,8 @@ init();
     M.titleFill = Math.min(1, f * lines[0].offsetWidth / availW); // 1 = every line full width; less = the stack had to shrink to fit the height
     title.style.setProperty('--tfs', (probe * f) + 'px');
     title.style.top = (top + (bottom - top - title.offsetHeight) / 2) + 'px';
+    var footH = heroFoot.offsetHeight; heroFootLayout(); // now with the title at its size
+    if (heroFoot.offsetHeight !== footH && !again) return measure(true); // one line or two changes the room: once more
     // the box in the hero stands over PUPCUP, its middle a little above that line's middle
     var line2Mid = M.phone ? title.offsetTop + title.offsetHeight * .56 : title.offsetTop + l2.offsetTop + l2.offsetHeight * .5; // shares of the title: phones, just below the middle of the stack
     M.heroY = line2Mid - innerHeight / 2;
