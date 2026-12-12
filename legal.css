@@ -1,0 +1,20 @@
+/* Pupcup's Terms and Privacy pages (Vilmar, 12 Dec 2026): one stylesheet for both. Every value is a library token. */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--ink); font-family: var(--f-ui); }
+.lg-top { max-width: var(--w-3xl); margin: 0 auto; padding: var(--sp-8) var(--sp-6) 0; }
+/* the logo is dark ink, so it sits on a cream pill, as in the site's header */
+.lg-top a { display: inline-block; padding: var(--sp-3) var(--sp-5); border-radius: var(--r-pill); background: var(--color-pupcup-cream); line-height: 0; }
+.lg-top img { height: var(--size-sm); width: auto; display: block; }
+.lg-doc { max-width: var(--w-3xl); margin: 0 auto; padding: var(--sp-8) var(--sp-6) var(--sp-12); font-size: var(--fs-body); line-height: var(--lh-body); }
+.lg-doc h1 { font-size: var(--fs-3xl); line-height: var(--lh-tight); font-weight: var(--fw-bold); margin-bottom: var(--sp-2); }
+.lg-doc h2 { font-size: var(--fs-xl); line-height: var(--lh-tight); font-weight: var(--fw-semibold); margin: var(--sp-10) 0 var(--sp-3); }
+.lg-doc h3 { font-size: var(--fs-body); font-weight: var(--fw-semibold); margin: var(--sp-6) 0 var(--sp-2); }
+.lg-doc p, .lg-doc ul { margin-bottom: var(--sp-4); }
+.lg-doc ul { padding-left: var(--sp-6); }
+.lg-doc li { margin-bottom: var(--sp-2); }
+.lg-doc a { color: inherit; text-decoration: underline; text-underline-offset: var(--bw-2); }
+.lg-when { color: var(--ink-2); font-size: var(--fs-sm); margin-bottom: var(--sp-6); }
+.lg-draft { border: var(--bw-1) solid color-mix(in srgb, var(--color-white) calc(var(--op-10) * 100%), transparent); border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); margin-bottom: var(--sp-8); background: var(--surface); }
+.lg-draft b { display: block; margin-bottom: var(--sp-1); }
+.lg-box { border-radius: var(--r-lg); padding: var(--sp-5) var(--sp-6); margin-bottom: var(--sp-8); background: var(--surface); }
+.lg-box h2 { margin-top: 0; }
