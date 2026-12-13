@@ -1875,7 +1875,7 @@ body.compact-head .ctl { display: none; }
         <div class="foot-row">
           <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
           <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-          <span class="ver" title="Version of this page">1.23</span>
+          <span class="ver" title="Version of this page">1.26</span>
           <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
         </div>
       </footer>
@@ -1891,7 +1891,7 @@ body.compact-head .ctl { display: none; }
     <div class="foot-row">
       <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
       <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-      <span class="ver" title="Version of this page">1.23</span>
+      <span class="ver" title="Version of this page">1.26</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
@@ -4841,6 +4841,7 @@ init();
     f.n._flip.style.transform = 'rotateY(' + flipDeg + 'deg)';
     f.n.style.visibility = vis ? 'visible' : 'hidden';
   }
+  var exploring = false; // the box is opening onto the cards (the grid counts as open from its first frame)
   var OPEN = .36; // S.g with the box open, looking straight down, ready to deal
 
   function cardsOn(on) { // the canvas takes over the page, or hands it back
@@ -4848,7 +4849,7 @@ init();
   }
   // Explore: the box opens and turns to face up, the cards rise out of the dog deck face down, turn over and glide to their places on the canvas
   async function goExplore() {
-    if (busy || gridOn) return; busy = true;
+    if (busy || gridOn) return; busy = true; exploring = true; hsync(); // Back from here on closes the box
     gliding++; scrollTo({ top: 0, behavior: 'auto' }); S.p = 0;
     await tween(ms('--dur-1000') * 1.4, function (t) { S.g = OPEN * t; });
     render(0, OPEN, performance.now());
@@ -4873,7 +4874,8 @@ init();
         cardMove(f, x, y, rot, s, 180 * (1 - turnOver), u > 0);
       });
     });
-    cardsOn(true); grid.textContent = ''; busy = false; // every copy sits exactly on its card: the canvas shows through as they go
+    cardsOn(true); exploring = false; grid.textContent = ''; busy = false; // every copy sits exactly on its card: the canvas shows through as they go
+    if (backAfterOpen) { backAfterOpen = false; goBack(); return; } // Back was pressed while the box opened
     if (first) pupCanvas.hint();
   }
   // Back: every card in view turns face down, glides home into the dog deck, and the hero comes back
@@ -5009,7 +5011,48 @@ init();
   setGlass(glassOn);
   sbPos();
   requestAnimationFrame(loop);
-  window.__hp = { S: S, M: M, explore: goExplore, back: goBack, play: goPlay, state: function () { return { gridOn: gridOn, busy: busy }; } }; // for the page's tests
+  // The browser's own Back steps back inside the page (Vilmar, 12 Dec 2026, "grid and popups"): each layer that opens over
+  // the page (the card canvas, a card's popup, the video and photo carousels, How to Play's popup, the menu) adds one history
+  // entry, and Back closes the top layer instead of leaving the site. A layer closed any other way (its X, the pill's Back,
+  // the logo, Escape, How to Play) steps its entry back too, so the browser's history and the page never disagree.
+  var POPS = [['navMenu', function (n) { n.classList.remove('active'); }], ['howtoOverlay', closeHowtoOverlay],
+              ['photoOverlay', closePhotoOverlay], ['videoOverlay', closeVideoOverlay], ['overlay', closeOverlay]]; // top first
+  var depth = (history.state && history.state.pup) || 0, skipPops = 0, backAfterOpen = false, leaving = false;
+  function openPops() { return POPS.filter(function (p) { var n = $(p[0]); return n && n.classList.contains('active'); }); }
+  function layers() { return (gridOn || exploring ? 1 : 0) + openPops().length; }
+  function hsync() { // one entry per open layer: push for each new one, step back over each closed one
+    if (leaving) return;
+    var n = layers();
+    while (depth < n) { depth++; history.pushState({ pup: depth }, ''); }
+    if (depth > n) { skipPops++; history.go(n - depth); depth = n; }
+  }
+  addEventListener('popstate', function (e) {
+    var to = (e.state && e.state.pup) || 0;
+    if (skipPops) { skipPops--; depth = to; return; } // our own step back, after a layer was closed on the page
+    depth = to;
+    var n = layers();
+    if (to > n) { skipPops++; history.go(n - to); depth = n; return; } // Forward to a layer that is already closed: stay put
+    for (var guard = 0; n > depth && guard < POPS.length + 1; guard++) {
+      var top = openPops()[0];
+      if (top) top[1]($(top[0]));
+      else if (exploring) { backAfterOpen = true; break; } // the box is still opening: it closes again once the cards land
+      else if (gridOn) { goBack(); break; }
+      n = layers();
+    }
+  });
+  var hObs = new MutationObserver(hsync); // a layer opened or closed by any of the page's own controls
+  POPS.forEach(function (p) { var n = $(p[0]); if (n) hObs.observe(n, { attributes: true, attributeFilter: ['class'] }); });
+  hObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('click', function (e) { // a link to another page: leave the history alone so stepping back can't cancel it
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || e.defaultPrevented || a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var u = new URL(a.href, location.href);
+    if (u.origin + u.pathname !== location.origin + location.pathname) leaving = true;
+  });
+  addEventListener('pageshow', function (e) { if (e.persisted) { leaving = false; depth = (history.state && history.state.pup) || 0; hsync(); } });
+  hsync(); // a reload with a layer's entry current: step back to where the page actually is
+  window.__hp = { S: S, M: M, explore: goExplore, back: goBack, play: goPlay, state: function () { return { gridOn: gridOn, busy: busy }; },
+                  hist: function () { return { depth: depth, layers: layers(), entry: (history.state && history.state.pup) || 0, length: history.length }; } }; // for the page's tests
 })();
 </script>
 </body>
