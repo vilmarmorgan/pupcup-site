@@ -1875,7 +1875,7 @@ body.compact-head .ctl { display: none; }
         <div class="foot-row">
           <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
           <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-          <span class="ver" title="Version of this page">1.26</span>
+          <span class="ver" title="Version of this page">1.27</span>
           <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
         </div>
       </footer>
@@ -1891,7 +1891,7 @@ body.compact-head .ctl { display: none; }
     <div class="foot-row">
       <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
       <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-      <span class="ver" title="Version of this page">1.26</span>
+      <span class="ver" title="Version of this page">1.27</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
@@ -5020,12 +5020,20 @@ init();
   var depth = (history.state && history.state.pup) || 0, skipPops = 0, backAfterOpen = false, leaving = false;
   function openPops() { return POPS.filter(function (p) { var n = $(p[0]); return n && n.classList.contains('active'); }); }
   function layers() { return (gridOn || exploring ? 1 : 0) + openPops().length; }
-  function hsync() { // one entry per open layer: push for each new one, step back over each closed one
+  // An entry is added only inside a tap, click or key press (Site 1.27). iPhone browsers (WebKit, and Chrome on iOS with it)
+  // and Chrome skip an entry a page adds with no recent user interaction, so Back went straight past it: 1.26 added the
+  // grid's entry during the swipe that opens the box, which is a scroll, not an interaction. Now an entry that can't be
+  // added yet waits for the visitor's next touch end, click or key, and is added inside that event.
+  var waiting = false, ACT = ['touchend', 'pointerup', 'click', 'keydown'];
+  function mayPush() { return !navigator.userActivation || navigator.userActivation.isActive; }
+  function hsync(inGesture) { // one entry per open layer: push for each new one, step back over each closed one
     if (leaving) return;
     var n = layers();
-    while (depth < n) { depth++; history.pushState({ pup: depth }, ''); }
+    waiting = depth < n && !inGesture && !mayPush();
+    if (!waiting) while (depth < n) { depth++; history.pushState({ pup: depth }, ''); }
     if (depth > n) { skipPops++; history.go(n - depth); depth = n; }
   }
+  ACT.forEach(function (t) { addEventListener(t, function () { if (waiting) hsync(true); }, true); });
   addEventListener('popstate', function (e) {
     var to = (e.state && e.state.pup) || 0;
     if (skipPops) { skipPops--; depth = to; return; } // our own step back, after a layer was closed on the page
@@ -5040,7 +5048,7 @@ init();
       n = layers();
     }
   });
-  var hObs = new MutationObserver(hsync); // a layer opened or closed by any of the page's own controls
+  var hObs = new MutationObserver(function () { hsync(); }); // a layer opened or closed by any of the page's own controls
   POPS.forEach(function (p) { var n = $(p[0]); if (n) hObs.observe(n, { attributes: true, attributeFilter: ['class'] }); });
   hObs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   addEventListener('click', function (e) { // a link to another page: leave the history alone so stepping back can't cancel it
@@ -5052,7 +5060,7 @@ init();
   addEventListener('pageshow', function (e) { if (e.persisted) { leaving = false; depth = (history.state && history.state.pup) || 0; hsync(); } });
   hsync(); // a reload with a layer's entry current: step back to where the page actually is
   window.__hp = { S: S, M: M, explore: goExplore, back: goBack, play: goPlay, state: function () { return { gridOn: gridOn, busy: busy }; },
-                  hist: function () { return { depth: depth, layers: layers(), entry: (history.state && history.state.pup) || 0, length: history.length }; } }; // for the page's tests
+                  hist: function () { return { depth: depth, waiting: waiting, layers: layers(), entry: (history.state && history.state.pup) || 0, length: history.length }; } }; // for the page's tests
 })();
 </script>
 </body>
