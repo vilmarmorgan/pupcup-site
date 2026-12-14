@@ -1706,7 +1706,7 @@ body.glass-on .title {
 /* the hero's block: the fact cards, then Explore the cards */
 .hero-cta { position: absolute; left: 50%; bottom: 4vh; translate: -50% 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); white-space: nowrap; }
 .hero-btns { display: flex; align-items: center; gap: var(--sp-3); }
-.board { position: relative; height: 100vh; height: 100dvh; pointer-events: none; } /* room for the table, which is drawn by the scene above */
+.board { position: relative; height: 100vh; height: 100dvh; margin-top: var(--sp-12); pointer-events: none; } /* as much room above the board as the row leaves below itself: twice the gap (Vilmar, 13 Dec 2026) */ /* room for the table, which is drawn by the scene above */
 /* the clips and what players say: one row to swipe, every piece the same size, about four and a half in view on a
    computer and two and a half on a phone (Vilmar, 13 Dec 2026) */
 .clips { position: relative; z-index: 1; padding: var(--sp-10) 0 var(--sp-12); }
@@ -1823,7 +1823,8 @@ body.compact-head .ctl { display: none; }
   .hero-cta { bottom: var(--sp-6); gap: var(--sp-4); }
   .hero-btns { flex-direction: column; gap: var(--sp-2); }
   .clips { padding: var(--sp-8) 0 var(--sp-10); }
-  .clips-row { --n: 2.5; --gap: var(--sp-2-5); padding: 0 var(--sp-5); scroll-padding: 0 var(--sp-5); }
+  .clips-row { --n: 1.8; --gap: var(--sp-2-5); padding: 0 var(--sp-5); scroll-padding: 0 var(--sp-5); scroll-snap-type: none; } /* all of the first piece and most of the second; no snapping: a short swipe was pulled back to where it started (Vilmar, 13 Dec 2026) */
+  .board { margin-top: var(--sp-10); }
   .clips-row > li { flex-basis: calc((100vw - var(--gap) * 2) / var(--n)); }
   .clips-row .clip-t { --q-w: var(--size-xl); --q-pad: var(--sp-4); }
   .clip-t figcaption { margin-top: var(--sp-2); font-size: var(--fs-xs); }
@@ -1928,7 +1929,7 @@ body.compact-head .ctl { display: none; }
     <div class="foot-row">
       <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
       <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-      <span class="ver" title="Version of this page">1.34</span>
+      <span class="ver" title="Version of this page">1.35</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
