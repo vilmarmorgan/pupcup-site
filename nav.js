@@ -19,7 +19,7 @@
 (function () {
   var LINKS = [
     { label: 'Home', href: '/' },
-    { label: 'Buy Now', href: 'https://shop.playpupcup.com/', external: true },
+    { label: 'Buy Now', href: 'https://shop.playpupcup.com/products/play-pupcup-game?variant=46863370289308', external: true },
     { label: 'How to Play', href: '/howtoplay/' },
     { label: 'Kickstarter Backers', href: '/kickstarter/' },
     { label: 'Rated Arf', href: 'https://ratedarf.com/', external: true, newTab: true, sub: 'Adult-Only NSFW Game' }
@@ -71,7 +71,7 @@
   // ── Footer: divider + disclaimer pinned to the bottom of the menu overlay ──
   var FOOTER_HTML =
     '<div class="nav-menu-footer-left">' +
-      '<span class="nmf-copy">©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>' +
+      '<span class="nmf-copy">©2026 <a href="https://vilmartian.com" target="_blank" rel="noopener">Vilmartian Studios</a></span>' +
       '<span class="nmf-note">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</span>' +
       '<span class="nmf-note">Please note: The videos shown on this site may include behind-the-scenes moments from the early building stages of Pupcup. The cards you see in those videos may be prototypes and not the final product.</span>' +
     '</div>' +
