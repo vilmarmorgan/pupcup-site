@@ -1794,6 +1794,7 @@ body.glass-on .title {
 
 /* the cards on their way out of the box and back: copies of the canvas's own cards, laid over it while they fly */
 .grid { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+.gveil { position: absolute; inset: 0; background: var(--bg); opacity: var(--op-0); } /* drawn over the page while the spread's cards fly to the canvas and back */
 /* each card has two sides, so it can leave the box face down and turn over on the way */
 .gcard { position: absolute; left: 0; top: 0; perspective: var(--w-7xl); will-change: transform; }
 .flip { position: absolute; inset: 0; transform-style: preserve-3d; }
@@ -1910,7 +1911,7 @@ body.compact-head .ctl { display: none; }
 <video class="bg" id="bg" autoplay muted loop playsinline aria-hidden="true">
   <source src="landing/bg/prism.webm" type="video/webm"><source src="landing/bg/prism.mp4" type="video/mp4">
 </video>
-<button class="back" type="button" id="back">← Back to the box</button>
+<button class="back" type="button" id="back">← Back</button>
 <main>
   <section class="journey" id="journey" aria-label="Pupcup">
     <div class="stage" id="stage">
@@ -1938,9 +1939,9 @@ body.compact-head .ctl { display: none; }
   <footer class="site-foot">
     <p class="parody">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</p>
     <div class="foot-row">
-      <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
+      <span>©2026 <a href="https://vilmartian.com" target="_blank" rel="noopener">Vilmartian Studios</a></span>
       <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-      <span class="ver" title="Version of this page">1.38</span>
+      <span class="ver" title="Version of this page">1.39</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
@@ -3928,9 +3929,11 @@ function buildSpread() {
   }
   const tops = trio || []; ['rule', 'steal', 'block'].forEach((type, i) => { if (tops[i]) tops[i].type = type; });
   const rest = spots.filter(s => !s.type), deck = all.slice().sort(() => rnd() - .5);
+  const draw = type => { const i = type ? deck.findIndex(c => c.cardType === type) : 0; return i < 0 ? null : deck.splice(i, 1)[0]; }; // each card once: on the canvas every card in view is a different one
+  tops.forEach(s => { s.item = draw(s.type); });
   field.textContent = '';
-  rest.concat(tops).forEach((s, i) => {
-    const pool = s.type ? all.filter(c => c.cardType === s.type) : deck, item = s.type ? pool[Math.floor(rnd() * pool.length)] : pool[i % pool.length];
+  rest.concat(tops).forEach(s => {
+    const item = s.item || draw();
     if (!item) return;
     const img = document.createElement('img');
     img.className = 'spread-card'; img.src = item.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
@@ -4715,6 +4718,23 @@ let canvasStarted = false;
 window.pupCanvas = {
   start() { if (canvasStarted) return false; canvasStarted = true; loadClass(currentClass, true); window.addEventListener('resize', () => render()); return true; },
   cells() { return [...cells.values()]; },
+  // Seats the given cards (by image) in the places in view nearest to where each one is (x, y on screen), so the spread's
+  // own cards are the canvas's cards there. pageY: how far the page is from its top now (the canvas stands at the top).
+  // Returns, for each card, its place as it will be on screen ({c, x, y, w, h}), or null when no place in view is left.
+  seat(want, pageY) {
+    const N = allItemsPool.length, slot = key => { const [c, r] = key.split(',').map(Number); return (pmod(r, 5) * 8 + pmod(c, 8)) % N; };
+    const at = k => { const r = cells.get(k).getBoundingClientRect(); return { x: r.left, y: r.top + pageY, w: r.width, h: r.height }; };
+    const inView = q => q.x + q.w > 0 && q.x < innerWidth && q.y + q.h > 0 && q.y < innerHeight, whole = q => q.x >= 0 && q.x + q.w <= innerWidth && q.y >= 0 && q.y + q.h <= innerHeight;
+    const open = [...cells.keys()].map(k => ({ k, q: at(k) })).filter(o => inView(o.q)), taken = new Set(), got = want.map(() => null);
+    for (const pass of [whole, inView]) want.forEach((w, i) => { // places wholly on screen first, then the ones part off it
+      if (got[i]) return; let best = null, bd = Infinity;
+      open.forEach(o => { if (o.used || taken.has(slot(o.k)) || !pass(o.q)) return; const d = Math.hypot(o.q.x + o.q.w / 2 - w.x, o.q.y + o.q.h / 2 - w.y); if (d < bd) { bd = d; best = o; } });
+      const have = allItemsPool.findIndex(it => it.image === w.image); if (!best || have < 0) return;
+      const to = slot(best.k); [allItemsPool[to], allItemsPool[have]] = [allItemsPool[have], allItemsPool[to]]; best.used = true; taken.add(to); got[i] = best.k;
+    });
+    for (const [, el] of cells) el.remove(); cells.clear(); render(); // drawn again from the reseated pool
+    return got.map(k => k && cells.get(k) ? Object.assign({ c: cells.get(k) }, at(k)) : null);
+  },
   hint() { initTapHint(); }
 };
 
@@ -4869,7 +4889,10 @@ init();
     var top = island.getBoundingClientRect().bottom + M.sp4; island.className = was;
     // On touch screens the browser's bars come and go as you scroll, changing the height: the title keeps the room it had
     // for this width rather than resizing mid-scroll (it shrank, then jumped, on the way to the game)
-    var room = heroCta.getBoundingClientRect().top - M.sp4 - top;
+    // (the tiles' place is read on the page, not on the screen: the header is fixed and the tiles move with the page, so
+    // measured with the page moved down, as after a reload that restores the page's place, the room came out negative,
+    // was kept for that width, and the title and the box were gone at the top: Vilmar's iPhone, 13 Dec 2026)
+    var room = heroCta.getBoundingClientRect().top + scrollY - M.sp4 - top;
     if (!(M.touchRoom && M.touchRoom.w === innerWidth)) M.touchRoom = matchMedia('(hover: none)').matches ? { w: innerWidth, h: room } : null;
     var bottom = top + (M.touchRoom ? M.touchRoom.h : room);
     var availW = innerWidth - cssPx(M.phone ? 'var(--sp-5)' : 'var(--sp-12)') * 2;
@@ -4981,7 +5004,7 @@ init();
     css(floorShadow, 'opacity', hero * (.85 + bob * .15) * (1 - sine(seg(p, 0, .2))));
     fade(tableShadows, Math.max(turnS, 0));                                         // on the table, the box sits on its own shadow
     // the table rises under the box; the game fades in on it as it settles
-    var parked = !busy && !gridOn; // at rest the table is set down in its own section, whole and live; in a flight it follows p
+    var parked = (!busy || spreadFlight) && !gridOn; // the table stays in its section while the spread's cards fly // at rest the table is set down in its own section, whole and live; in a flight it follows p
     parkedBy = parked ? parkY() : 0;
     [felt, tableUi].forEach(function (n) { css(n, 'marginTop', parkedBy + 'px'); css(n, 'marginBottom', (-parkedBy) + 'px'); }); // moved by margins, not a transform: taps into the game land true
     var slide = parked ? 1 : 1 - Math.pow(1 - seg(p, M.feltStart, .7), 3); // comes up quickly so its edge shows straight away, then settles into place
@@ -5028,7 +5051,7 @@ init();
   }
   function loop(now) {
     var dt = now - last; last = now;
-    if (!gridOn) {
+    if (!gridOn && !spreadFlight) {
       if (!busy) S.p = 0;
       // Once the page has moved on from the first screen, the scene stops being redrawn (the box stops bobbing): only the
       // table's place and the header are kept up. Redrawing the whole scene every frame while the row and its clips were
@@ -5110,8 +5133,74 @@ init();
   function cardsOn(on) { // the canvas takes over the page, or hands it back
     gridOn = on; document.documentElement.classList.toggle('cards', on); document.body.classList.toggle('grid-on', on); PupHeader.set({ grid: on });
   }
-  // Explore: the box opens and turns to face up, the cards rise out of the dog deck face down, turn over and glide to their places on the canvas
+  // ── Explore the cards, from the spread (Site 1.39; Vilmar, 13 Dec 2026: "the cards that you have chosen to splatter are
+  // the very cards that are repositioned to the infinite canvas"). The spread's own cards straighten up, come to the
+  // canvas's size and glide to places on the canvas, which is seated first so that those very cards are the ones in view.
+  // Back sends them home to the spread the same way. The box no longer opens onto the cards: that flight is kept, whole,
+  // further down as goExploreBox and goBackBox, wired to no control ("save the animation code ... just in case"). ──
+  var spreadField = $('spreadField'), spreadSec = $('spread'), spreadFlight = false; // spreadFlight: the page is left as it stands while the cards fly
+  var ARC = .12; // a share of the card's height: how far a card lifts on its way
+  function spreadCards() { return [].slice.call(spreadField.querySelectorAll('.spread-card')); }
+  function midOf(n) { var r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  function turnOf(n) { return parseFloat(n.style.getPropertyValue('--rot')) || 0; }
   async function goExplore() {
+    if (busy || gridOn) return; busy = true; exploring = true; spreadFlight = true; hsync(); // Back from here on closes the cards
+    var first = pupCanvas.start(); // builds the canvas (still hidden) the first time
+    var cards = spreadCards(), from = cards.map(function (n) { var m = midOf(n); return { n: n, x: m.x, y: m.y, rot: turnOf(n), w: n.offsetWidth, image: n.getAttribute('src') }; });
+    var seats = pupCanvas.seat(from, scrollY); // the canvas stands at the top of the page: its places are read as they will be once the page is there
+    var v = el(grid, 'gveil'), flights = [];
+    from.forEach(function (c, i) { var q = seats[i]; if (q) flights.push({ n: copyCard(q), c: c, q: q, x0: c.x - q.w / 2, y0: c.y - q.h / 2, s0: c.w / q.w }); });
+    flights.forEach(function (f) { [].forEach.call(f.n.querySelectorAll('img'), function (im) { im.loading = 'eager'; }); }); // the copy's picture is wanted now, not when it scrolls into view // a card with no place in view stays where it is, under the veil
+    var lead = .3 / Math.max(1, flights.length);
+    flights.forEach(function (f, i) { f.delay = i * lead; cardMove(f, f.x0, f.y0, f.c.rot, f.s0, 0, true); f.c.n.style.visibility = 'hidden'; }); // the copy stands exactly on its card and takes over
+    var moved = false;
+    function under() { if (moved) return; moved = true; scrollTo(0, 0); S.p = 0; S.g = 1; render(0, 1, performance.now()); } // behind the veil: the page goes to its top, the first screen cleared
+    await tween(ms('--dur-1000') * 1.8, function (t) {
+      var cover = sine(seg(t, 0, .35)); css(v, 'opacity', cover); if (cover >= 1) under();
+      flights.forEach(function (f) {
+        var u = soft(seg(t, f.delay, f.delay + .7));
+        cardMove(f, lerp(f.x0, f.q.x, u), lerp(f.y0, f.q.y, u) - Math.sin(u * Math.PI) * f.q.h * ARC, lerp(f.c.rot, 0, u), lerp(f.s0, 1, u), 0, true);
+      });
+    });
+    under(); cardsOn(true); spreadFlight = false; exploring = false; // every copy sits exactly on its card
+    await tween(ms('--dur-300'), function (t) { css(v, 'opacity', 1 - t); }); // the canvas, and the cards that were not in the spread, come up around them
+    grid.textContent = ''; cards.forEach(function (n) { n.style.visibility = ''; }); busy = false;
+    if (backAfterOpen) { backAfterOpen = false; goBack(); return; } // Back was pressed on the way
+    if (first) pupCanvas.hint();
+  }
+  // Back: the cards in view that belong to the spread turn back to their angles and glide home; the rest fade where they lie
+  async function goBack() {
+    if (busy || !gridOn) return; busy = true; spreadFlight = true;
+    var cards = spreadCards(), home = {}; cards.forEach(function (n) { home[n.getAttribute('src')] = n; });
+    var v = el(grid, 'gveil'), list = onScreen(), flights = list.map(function (q) {
+      var im = q.c.querySelector('img'), src = im && im.getAttribute('src'), h = src && home[src]; if (h) delete home[src];
+      var f = { n: copyCard(q), q: q, home: h || null }; cardMove(f, q.x, q.y, 0, 1, 0, true); return f;
+    });
+    var going = flights.filter(function (f) { return f.home; }), lead = .2 / Math.max(1, going.length), moved = false;
+    going.forEach(function (f, i) { f.delay = i * lead; });
+    function under() { // behind the veil: the canvas hands the page back, standing at the spread
+      if (moved) return; moved = true; cardsOn(false); S.p = 0; S.g = 0;
+      scrollTo(0, clamp(spreadSec.offsetTop + (spreadSec.offsetHeight - innerHeight) / 2, 0, document.scrollingElement.scrollHeight - innerHeight));
+      render(0, 0, performance.now());
+      going.forEach(function (f) { var m = midOf(f.home); f.x1 = m.x - f.q.w / 2; f.y1 = m.y - f.q.h / 2; f.s1 = f.home.offsetWidth / f.q.w; f.r1 = turnOf(f.home); f.home.style.visibility = 'hidden'; });
+    }
+    await tween(ms('--dur-1000') * 2, function (t) {
+      var cover = sine(seg(t, 0, .25)); css(v, 'opacity', cover * (1 - sine(seg(t, .6, 1)))); if (cover >= 1) under();
+      flights.forEach(function (f) {
+        if (!f.home) { f.n.style.opacity = 1 - cover; return; }
+        if (!moved) return;
+        var u = soft(seg(t, .25 + f.delay, .8 + f.delay));
+        cardMove(f, lerp(f.q.x, f.x1, u), lerp(f.q.y, f.y1, u) - Math.sin(u * Math.PI) * f.q.h * ARC, lerp(0, f.r1, u), lerp(1, f.s1, u), 0, true);
+      });
+    });
+    under(); grid.textContent = ''; cards.forEach(function (n) { n.style.visibility = ''; }); spreadFlight = false; busy = false;
+  }
+
+  // ── SAVED, not in use (Vilmar, 13 Dec 2026: "the box opening up to the canvas - stop doing it but save it"): the box
+  // opens and deals the canvas's cards out of the dog deck, and Back gathers them into it again. To bring it back, point
+  // the button and the Back controls at goExploreBox and goBackBox. They are on window.__hp as boxExplore and boxBack. ──
+  // Explore: the box opens and turns to face up, the cards rise out of the dog deck face down, turn over and glide to their places on the canvas
+  async function goExploreBox() {
     if (busy || gridOn) return; busy = true; exploring = true; hsync(); // Back from here on closes the box
     scrollTo({ top: 0, behavior: 'auto' }); S.p = 0;
     await tween(ms('--dur-1000') * 1.4, function (t) { S.g = OPEN * t; });
@@ -5138,13 +5227,13 @@ init();
       });
     });
     cardsOn(true); exploring = false; grid.textContent = ''; busy = false; // every copy sits exactly on its card: the canvas shows through as they go
-    if (backAfterOpen) { backAfterOpen = false; goBack(); return; } // Back was pressed while the box opened
+    if (backAfterOpen) { backAfterOpen = false; goBackBox(); return; } // Back was pressed while the box opened
     if (first) pupCanvas.hint();
   }
   // Back: every card in view turns face down, glides home into the dog deck, and the hero comes back
-  async function goBack() {
+  async function goBackBox() {
     if (busy || !gridOn) return; busy = true;
-    render(0, OPEN, performance.now());
+    scrollTo(0, 0); render(0, OPEN, performance.now());
     var list = onScreen(), flights = list.map(function (q) { var n = copyCard(q); grid.appendChild(n); return { n: n, q: q }; });
     cardsOn(false);
     var deck = dogDeck.getBoundingClientRect(), lead = .4 / Math.max(1, list.length);
@@ -5295,7 +5384,7 @@ init();
   });
   addEventListener('pageshow', function (e) { if (e.persisted) { leaving = false; depth = (history.state && history.state.pup) || 0; hsync(); } });
   hsync(); // a reload with a layer's entry current: step back to where the page actually is
-  window.__hp = { S: S, M: M, explore: goExplore, back: goBack, play: goPlay, table: goTable, state: function () { return { gridOn: gridOn, atBoard: atBoard(), busy: busy }; },
+  window.__hp = { S: S, M: M, explore: goExplore, back: goBack, boxExplore: goExploreBox, boxBack: goBackBox, play: goPlay, table: goTable, state: function () { return { gridOn: gridOn, atBoard: atBoard(), busy: busy }; },
                   hist: function () { return { depth: depth, waiting: waiting, layers: layers(), entry: (history.state && history.state.pup) || 0, length: history.length }; } }; // for the page's tests
 })();
 </script>
