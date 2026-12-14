@@ -1665,7 +1665,7 @@ html.cards .bg { opacity: var(--op-0); }
   opacity: var(--op-0); transform: translateX(calc(var(--sp-6) * -1)); pointer-events: none; transition: opacity var(--dur-700) var(--ease-in-out), transform var(--dur-700) var(--ease-in-out); }
 body.grid-on .back { opacity: var(--op-100); transform: none; pointer-events: auto; }
 /* the scroll journey: a tall section; the stage stays put while you scroll through it */
-.journey { position: relative; z-index: 1; height: 100vh; height: 100dvh; overflow: clip; } /* the table waits below the screen, out of sight, not over the rows that follow. One screen: the table and the cards come in from their buttons, not from scrolling */
+.journey { position: relative; z-index: 1; height: 100vh; height: 100dvh; } /* one screen: the table and the cards come in from their buttons, not from scrolling */
 .stage { --seat-top: var(--sp-16); --phone: 0; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-x: clip; overflow-y: visible; }
 /* clipped at the sides only: scrolled on to the footer, the table's drop shadow shows in full below it (Vilmar, 25 Nov 2026).
    Nothing reaches past the top or bottom while the stage is pinned: the title has gone and the table is in place by then */ /* dvh: the part the browser's own bars leave visible (phones), so nothing sits under them */
@@ -1706,6 +1706,7 @@ body.glass-on .title {
 /* the hero's block: the fact cards, then Explore the cards */
 .hero-cta { position: absolute; left: 50%; bottom: 4vh; translate: -50% 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); white-space: nowrap; }
 .hero-btns { display: flex; align-items: center; gap: var(--sp-3); }
+.board { position: relative; height: 100vh; height: 100dvh; pointer-events: none; } /* room for the table, which is drawn by the scene above */
 /* the clips and what players say: one row to swipe, every piece the same size, about four and a half in view on a
    computer and two and a half on a phone (Vilmar, 13 Dec 2026) */
 .clips { position: relative; z-index: 1; padding: var(--sp-10) 0 var(--sp-12); }
@@ -1718,11 +1719,11 @@ body.glass-on .title {
 .clip-v { appearance: none; border: 0; cursor: pointer; font: inherit; background: var(--color-black); }
 .clip-v video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 /* a testimonial (Vilmar, 13 Dec 2026): 32px of room all round; the quote mark sits above the first line, behind the words,
-   reaching down over the top half of the first two letters and out past the card's left edge, where it is cut off */
-.clips-row .clip-t { --q-w: var(--w-28); display: flex; flex-direction: column; justify-content: flex-end; padding: var(--sp-8); text-align: left; isolation: isolate;
+   reaching down over the top half of the first line, faint, with 30% of its width past the card's left edge, cut off */
+.clips-row .clip-t { --q-w: var(--w-28); --q-pad: var(--sp-8); --q-out: .3; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--q-pad); text-align: left; isolation: isolate;
   border: var(--bw-1) solid color-mix(in srgb, var(--color-white) calc(var(--op-15) * 100%), transparent); }
-.clip-t blockquote { --q-in: 1.1; --q-up: .6; position: relative; margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); } /* shares of the letter size: two letters across, half a line down */
-.clip-t .q { position: absolute; z-index: -1; left: calc(var(--q-in) * 1em/*artwork*/ - var(--q-w)); bottom: calc(100% - var(--q-up) * 1em/*artwork*/); width: var(--q-w); height: auto; fill: currentColor; opacity: var(--op-50); pointer-events: none; }
+.clip-t blockquote { --q-up: .6; position: relative; margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); } /* a share of the letter size: half a line down */
+.clip-t .q { position: absolute; z-index: -1; left: calc(var(--q-w) * var(--q-out) * -1 - var(--q-pad)); bottom: calc(100% - var(--q-up) * 1em/*artwork*/); width: var(--q-w); height: auto; fill: currentColor; opacity: var(--op-15); pointer-events: none; }
 .clip-t figcaption { position: relative; margin-top: var(--sp-3); font-size: var(--fs-sm); }
 /* who the game is for and what it costs: four glass cards under the title, one row (two by two on phones) (Vilmar, 13 Dec 2026) */
 .hero-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-3); width: min(var(--w-3xl), calc(100vw - var(--sp-12) * 2)); }
@@ -1824,7 +1825,7 @@ body.compact-head .ctl { display: none; }
   .clips { padding: var(--sp-8) 0 var(--sp-10); }
   .clips-row { --n: 2.5; --gap: var(--sp-2-5); padding: 0 var(--sp-5); scroll-padding: 0 var(--sp-5); }
   .clips-row > li { flex-basis: calc((100vw - var(--gap) * 2) / var(--n)); }
-  .clips-row .clip-t { --q-w: var(--size-xl); padding: var(--sp-4); }
+  .clips-row .clip-t { --q-w: var(--size-xl); --q-pad: var(--sp-4); }
   .clip-t figcaption { margin-top: var(--sp-2); font-size: var(--fs-xs); }
   .hero-stats { grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); width: calc(100vw - var(--sp-5) * 2); }
   .hero-stats li { padding: var(--sp-2-5) var(--sp-3); }
@@ -1917,15 +1918,17 @@ body.compact-head .ctl { display: none; }
       </div>
     </div>
   </section>
-  <!-- under the table: clips of the game being played, mixed with what players say -->
+  <!-- under the first screen: clips of the game being played, mixed with what players say -->
   <section class="clips" id="clips" aria-label="Pupcup being played, and what players say"><ul class="clips-row" id="clipsRow"></ul></section>
+  <!-- the How to Play board's place on the page: the table itself (in the scene above) is set down here at rest -->
+  <section class="board" id="board" aria-label="How to play"></section>
   <!-- below the table: the parody note, the copyright, and the page's version (just the number: it's for us) -->
   <footer class="site-foot">
     <p class="parody">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</p>
     <div class="foot-row">
       <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
       <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-      <span class="ver" title="Version of this page">1.33</span>
+      <span class="ver" title="Version of this page">1.34</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
@@ -4868,13 +4871,16 @@ init();
     css(floorShadow, 'opacity', hero * (.85 + bob * .15) * (1 - sine(seg(p, 0, .2))));
     fade(tableShadows, Math.max(turnS, 0));                                         // on the table, the box sits on its own shadow
     // the table rises under the box; the game fades in on it as it settles
-    var slide = 1 - Math.pow(1 - seg(p, M.feltStart, .7), 3); // comes up quickly so its edge shows straight away, then settles into place
+    var parked = !busy && !gridOn; // at rest the table is set down in its own section, whole and live; in a flight it follows p
+    parkedBy = parked ? parkY() : 0;
+    [felt, tableUi].forEach(function (n) { css(n, 'marginTop', parkedBy + 'px'); css(n, 'marginBottom', (-parkedBy) + 'px'); }); // moved by margins, not a transform: taps into the game land true
+    var slide = parked ? 1 : 1 - Math.pow(1 - seg(p, M.feltStart, .7), 3); // comes up quickly so its edge shows straight away, then settles into place
     css(felt, 'transform', slide < 1 ? 'translateY(' + ((1 - slide) * innerHeight) + 'px)' : 'none'); // no transform at rest: taps into the game land true
-    var ui = sine(seg(p, .62, .8)); css(tableUi, 'opacity', ui); css(game, 'opacity', ui);
+    var ui = parked ? 1 : sine(seg(p, .62, .8)); css(tableUi, 'opacity', ui); css(game, 'opacity', ui);
     stage.classList.toggle('table-on', ui > .99);
     stage.classList.toggle('game-live', ui > .5); // the game takes taps once mostly in (the table is already at rest by then) // the game takes taps only once it is fully in, never half faded under our box
     css(boxView, 'opacity', (1 - gone) * (1 - sine(seg(p, .72, .8)))); // the game's own box takes over from ours, in the same place, as it fades in
-    var practice = !gridOn && p >= TABLE_IN; // from the moment the table starts coming in
+    var practice = !gridOn && (parked ? atBoard() : p >= TABLE_IN); // from the moment the table starts coming in, or while its section is the screen
     if (practice !== document.body.classList.contains('practice')) { document.body.classList.toggle('practice', practice); PupHeader.set({ practice: practice }); headMode(); } // the header folds its tagline bar and pauses the bone and tongue
   }
   // the compact header (back, new game, logo, customise, video): always in the practice game, where it is the shorter
@@ -4884,23 +4890,29 @@ init();
     document.body.classList.toggle('compact-head', on); PupHeader.set({ compact: on });
   }
   var S = { p: 0, g: 0 }, last = performance.now(), gridOn = false, busy = false;
-  // The table (the practice game) comes in only from How to Play, never from scrolling (Vilmar, 13 Dec 2026: "remove the
-  // auto animate as I scroll down ... You have to click on how to play or 'explore the cards'"). Like the card canvas, it
-  // is a layer over the first screen: the page under it doesn't scroll, and Back (the pill's or the browser's) closes it.
-  var tableOn = false, tableBack = false;
-  function tableSet(on) { tableOn = on; document.documentElement.classList.toggle('table', on); }
-  async function goTable(on) {
-    if (busy || gridOn || tableOn === on) return; busy = true;
-    if (on) scrollTo(0, 0);
-    tableSet(on); hsync();
-    await tween(ms('--dur-1000') * 2.5, function (t) { S.p = on ? sine(t) : 1 - sine(t); });
-    S.p = on ? 1 : 0; busy = false;
-    if (on && tableBack) { tableBack = false; goTable(false); } // Back was pressed while the table came in
+  // The How to Play board is a section of the page, under the row of clips (Vilmar, 13 Dec 2026: "show it below the
+  // videos"). Scrolling never animates anything. How to Play plays the flight (the box opens and lands on the table) over
+  // the first screen, and when it ends the page is simply standing at the board's section, with the same picture.
+  // The table is one thing in two places: at rest it is set down in its section (parked); during a flight it is the
+  // layer the animation moves. parkY is how far down the page its section starts.
+  var boardSec = $('board'), parkedBy = 0;
+  function parkY() { return boardSec.offsetTop; }
+  function atBoard() { return scrollY > parkY() - innerHeight / 2; } // the board's section is most of the screen
+  function flight(on) { document.documentElement.classList.toggle('table', on); } // the page rests while the flight plays
+  function land() { S.p = 0; S.g = 0; flight(false); busy = false; render(0, 0, performance.now()); scrollTo(0, parkY()); } // parked first, then the page moves to it: the same picture
+  async function goTable() {
+    if (busy || gridOn) return;
+    if (atBoard()) { glide(parkY()); return; } // already there: settle on it
+    busy = true; scrollTo(0, 0); flight(true);
+    await tween(ms('--dur-1000') * 2.5, function (t) { S.p = sine(t); });
+    land();
   }
+  // a short glide of the page for the header's own buttons (never from scrolling)
+  function glide(y) { var from = scrollY; return tween(ms('--dur-1000'), function (t) { scrollTo(0, lerp(from, y, sine(t))); }); }
   function loop(now) {
     var dt = now - last; last = now;
     if (!gridOn) {
-      if (!busy) S.p = tableOn ? 1 : 0;
+      if (!busy) S.p = 0;
       render(S.p, S.g, now);
     }
     requestAnimationFrame(loop);
@@ -4928,7 +4940,7 @@ init();
 
   // ── the practice game: the live game, in a frame on the table ──
   function gameDoc() { try { return game.contentDocument; } catch (e) { return null; } }
-  function feltTop() { return M.phone ? 0 : felt.offsetTop; } // phones: the table ends up filling the screen
+  function feltTop() { return M.phone ? 0 : felt.offsetTop - parkedBy; } // phones: the table ends up filling the screen
   function gameBox() {
     // only while the game shows its box as it first does (the lesson's first step, both decks still in it): once the game
     // has moved on its box changes or goes, and ours keeps the place it measured then (it shrank to the game's later box before)
@@ -5040,13 +5052,13 @@ init();
   function deckRect(id) { // where one of the game's decks will be once the table is in place
     var d = gameDoc(), n = d && d.getElementById(id); if (!n) return null;
     var r = n.getBoundingClientRect(); if (!r.width) return null;
-    return { x: felt.offsetLeft + game.offsetLeft + r.left + r.width / 2, y: felt.offsetTop + game.offsetTop + r.top + r.height / 2, w: r.width };
+    return { x: felt.offsetLeft + game.offsetLeft + r.left + r.width / 2, y: felt.offsetTop - parkedBy + game.offsetTop + r.top + r.height / 2, w: r.width }; // as it will be in the flight, not where it is parked
   }
   async function goPlay() {
     if (busy || !gridOn) return; busy = true;
     play('howto'); // the lesson back at its first step: the box on the table, both decks in it
     var list = onScreen(), copies = list.map(function (q) { var n = copyCard(q); grid.appendChild(n); return { n: n, q: q }; });
-    tableSet(true); cardsOn(false); scrollTo(0, 0); S.p = 0; S.g = 1; // the hero stays hidden (g = 1): only the table comes in
+    cardsOn(false); flight(true); scrollTo(0, 0); S.p = 0; S.g = 1; // the hero stays hidden (g = 1): only the table comes in
     copies.forEach(function (c) { cardMove(c, c.q.x, c.q.y, 0, 1, 0, true); });
     await new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
     var mid = { x: innerWidth / 2, y: innerHeight / 2 }, k = cssPx('var(--sp-2)');
@@ -5071,10 +5083,8 @@ init();
         cardMove(f, x, y, rot, s, 180 * down, true);
       });
     });
-    S.p = 1; S.g = 0; // at the table
     grid.textContent = ''; // the game's own decks are under the copies, in the same place
-    await new Promise(function (r) { requestAnimationFrame(r); });
-    busy = false;
+    land(); // the page now stands at the board's section
   }
   // the scrollbar (Printian's): thumb size and place follow the page; drag the thumb, or click the track to jump there
   var sbv = $('sbv'), sbTrack = sbv.firstChild, sbThumb = sbTrack.firstChild;
@@ -5084,7 +5094,7 @@ init();
   }
   addEventListener('scroll', sbPos, { passive: true }); addEventListener('resize', sbPos);
   sbv.addEventListener('pointerdown', function (e) {
-    e.preventDefault(); if (gridOn || tableOn || busy) return;
+    e.preventDefault(); if (gridOn || busy) return;
     var de = document.scrollingElement, tr = sbTrack.getBoundingClientRect(), total = de.scrollHeight;
     if (e.target !== sbThumb) { scrollTo(0, (e.clientY - tr.top) / tr.height * total - innerHeight / 2); return; }
     var y0 = e.clientY, s0 = scrollY;
@@ -5100,8 +5110,8 @@ init();
   // The box opens onto the cards only from the Explore the cards button (Vilmar, 13 Dec 2026: "let's not automate the
   // transition ... Users will have to press a button"). Scrolling at the top scrolls the page, as anywhere else.
   $('back').addEventListener('click', goBack);
-  $('pBack').addEventListener('click', function () { if (gridOn) goBack(); else goTable(false); }); // back to the first screen, from the table or the card grid
-  $('logo').addEventListener('click', function (e) { e.preventDefault(); if (gridOn) goBack(); else if (tableOn) goTable(false); else scrollTo(0, 0); });
+  $('pBack').addEventListener('click', function () { if (gridOn) goBack(); else if (!busy) glide(0); }); // back to the first screen, from the board or the card grid
+  $('logo').addEventListener('click', function (e) { e.preventDefault(); if (gridOn) goBack(); else if (!busy) glide(0); });
   addEventListener('keydown', function (e) { // Escape closes a card's popup first; only with nothing open does it leave the canvas
     if (e.key === 'Escape' && gridOn && !document.querySelector('.overlay.active:not(.pup-lick-pause), .howto-overlay.active, .video-overlay.active, .nav-menu.active')) goBack();
   }, true);
@@ -5109,7 +5119,7 @@ init();
     a.addEventListener('click', async function (e) {
       e.preventDefault(); if (busy) return;
       if (gridOn) { goPlay(); return; } // from the cards straight to the table, not back through the hero
-      goTable(true); play('howto');
+      goTable(); play('howto');
     });
   });
 
@@ -5125,7 +5135,7 @@ init();
               ['photoOverlay', closePhotoOverlay], ['videoOverlay', closeVideoOverlay], ['overlay', closeOverlay]]; // top first
   var depth = (history.state && history.state.pup) || 0, skipPops = 0, backAfterOpen = false, leaving = false;
   function openPops() { return POPS.filter(function (p) { var n = $(p[0]); return n && n.classList.contains('active'); }); }
-  function layers() { return (gridOn || exploring ? 1 : 0) + (tableOn ? 1 : 0) + openPops().length; }
+  function layers() { return (gridOn || exploring ? 1 : 0) + openPops().length; }
   // An entry is added only inside a tap, click or key press (Site 1.27). iPhone browsers (WebKit, and Chrome on iOS with it)
   // and Chrome skip an entry a page adds with no recent user interaction, so Back went straight past it: 1.26 added the
   // grid's entry during the swipe that opens the box, which is a scroll, not an interaction. Now an entry that can't be
@@ -5151,7 +5161,6 @@ init();
       if (top) top[1]($(top[0]));
       else if (exploring) { backAfterOpen = true; break; } // the box is still opening: it closes again once the cards land
       else if (gridOn) { goBack(); break; }
-      else if (tableOn) { if (busy) tableBack = true; else goTable(false); break; }
       n = layers();
     }
   });
@@ -5166,7 +5175,7 @@ init();
   });
   addEventListener('pageshow', function (e) { if (e.persisted) { leaving = false; depth = (history.state && history.state.pup) || 0; hsync(); } });
   hsync(); // a reload with a layer's entry current: step back to where the page actually is
-  window.__hp = { S: S, M: M, explore: goExplore, back: goBack, play: goPlay, table: goTable, state: function () { return { gridOn: gridOn, tableOn: tableOn, busy: busy }; },
+  window.__hp = { S: S, M: M, explore: goExplore, back: goBack, play: goPlay, table: goTable, state: function () { return { gridOn: gridOn, atBoard: atBoard(), busy: busy }; },
                   hist: function () { return { depth: depth, waiting: waiting, layers: layers(), entry: (history.state && history.state.pup) || 0, length: history.length }; } }; // for the page's tests
 })();
 </script>
