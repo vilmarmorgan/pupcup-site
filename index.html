@@ -1706,15 +1706,25 @@ body.glass-on .title {
 /* the hero's block: the fact cards, then Explore the cards */
 .hero-cta { position: absolute; left: 50%; bottom: 4vh; translate: -50% 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); white-space: nowrap; }
 .hero-btns { display: flex; align-items: center; gap: var(--sp-3); }
+/* the cards, spread out under the board, with a clearing for Explore the cards (Vilmar, 13 Dec 2026) */
+.spread { position: relative; z-index: 1; height: 100vh; height: 100dvh; margin-top: var(--sp-16); overflow-x: clip; }
+.spread-field { --spread-w: var(--w-40); --card-ratio: 280 / 381; position: absolute; inset: 0; }
+.spread-card { position: absolute; left: var(--x); top: var(--y); width: var(--spread-w); aspect-ratio: var(--card-ratio); translate: -50% -50%; rotate: var(--rot); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); object-fit: cover; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.spread-btn { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; white-space: nowrap; }
 .board { position: relative; height: 100vh; height: 100dvh; margin-top: var(--sp-12); pointer-events: none; } /* as much room above the board as the row leaves below itself: twice the gap (Vilmar, 13 Dec 2026) */ /* room for the table, which is drawn by the scene above */
 /* the clips and what players say: one row to swipe, every piece the same size, about four and a half in view on a
    computer and two and a half on a phone (Vilmar, 13 Dec 2026) */
 .clips { position: relative; z-index: 1; padding: var(--sp-10) 0 var(--sp-12); }
-.clips-row { --n: 4.5; --gap: var(--sp-4); --ratio: 9 / 16; display: flex; gap: var(--gap); margin: 0; padding: 0 var(--sp-6); list-style: none; overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity; scroll-padding: 0 var(--sp-6); scrollbar-width: none; }
+.clips-row { --n: 4.5; --gap: var(--sp-4); --ratio: 9 / 16; display: flex; gap: var(--gap); margin: 0; padding: 0 var(--sp-6); list-style: none; overflow-x: auto; touch-action: pan-y; scrollbar-width: none; } /* up-and-down moves are the page's; sideways moves are the row's own (script) */
 .clips-row::-webkit-scrollbar { display: none; }
-.clips-row.dragging { scroll-snap-type: none; cursor: grabbing; }
-.clips-row > li { flex: 0 0 calc((100vw - var(--gap) * 4) / var(--n)); min-width: 0; scroll-snap-align: start; }
+/* arrows at the row's two ends, as well as swiping (Vilmar, 13 Dec 2026): each moves the row on by one piece */
+.clips-arrow { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; appearance: none; border: 0; cursor: pointer; display: grid; place-items: center; width: var(--size-lg); height: var(--size-lg); border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--color-black) calc(var(--op-50) * 100%), transparent); color: var(--color-white); }
+.clips-arrow[hidden] { display: none; }
+.clips-arrow.prev { left: var(--sp-2); } .clips-arrow.next { right: var(--sp-2); }
+.clips-arrow svg { width: var(--size-xs); height: var(--size-xs); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.clips-row.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+.clips-row > li { flex: 0 0 calc((100vw - var(--gap) * 4) / var(--n)); min-width: 0; }
 .clip { position: relative; display: block; box-sizing: border-box; width: 100%; aspect-ratio: var(--ratio); margin: 0; padding: 0; border-radius: var(--r-2xl); overflow: hidden; color: var(--color-white); }
 .clip-v { appearance: none; border: 0; cursor: pointer; font: inherit; background: var(--color-black); }
 .clip-v video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
@@ -1824,8 +1834,9 @@ body.compact-head .ctl { display: none; }
   .hero-cta { bottom: var(--sp-6); gap: var(--sp-4); }
   .hero-btns { flex-direction: column; gap: var(--sp-2); }
   .clips { padding: var(--sp-8) 0 var(--sp-10); }
-  .clips-row { --n: 1.8; --gap: var(--sp-2-5); padding: 0 var(--sp-5); scroll-padding: 0 var(--sp-5); scroll-snap-type: none; } /* all of the first piece and most of the second; no snapping: a short swipe was pulled back to where it started (Vilmar, 13 Dec 2026) */
+  .clips-row { --n: 1.8; --gap: var(--sp-2-5); padding: 0 var(--sp-5); } /* all of the first piece and most of the second (Vilmar, 13 Dec 2026) */
   .board { margin-top: var(--sp-10); }
+  .spread-field { --spread-w: var(--w-28); }
   .clips-row > li { flex-basis: calc((100vw - var(--gap) * 2) / var(--n)); }
   .clips-row .clip-t { --q-w: var(--size-xl); --q-pad: var(--sp-4); }
   .clip-t figcaption { margin-top: var(--sp-2); font-size: var(--fs-xs); }
@@ -1921,16 +1932,18 @@ body.compact-head .ctl { display: none; }
     </div>
   </section>
   <!-- under the first screen: clips of the game being played, mixed with what players say -->
-  <section class="clips" id="clips" aria-label="Pupcup being played, and what players say"><ul class="clips-row" id="clipsRow"></ul></section>
+  <section class="clips" id="clips" aria-label="Pupcup being played, and what players say"><ul class="clips-row" id="clipsRow"></ul><button class="clips-arrow prev" type="button" id="clipsPrev" aria-label="Earlier clips" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="clips-arrow next" type="button" id="clipsNext" aria-label="More clips"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></section>
   <!-- the How to Play board's place on the page: the table itself (in the scene above) is set down here at rest -->
   <section class="board" id="board" aria-label="How to play"></section>
+  <!-- the cards, spread out, with Explore the cards in a clearing among them -->
+  <section class="spread" id="spread" aria-label="The cards"><div class="spread-field" id="spreadField" aria-hidden="true"></div><button class="explore spread-btn" type="button" id="explore2">Explore the cards <span aria-hidden="true">→</span></button></section>
   <!-- below the table: the parody note, the copyright, and the page's version (just the number: it's for us) -->
   <footer class="site-foot">
     <p class="parody">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</p>
     <div class="foot-row">
       <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
       <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-      <span class="ver" title="Version of this page">1.36</span>
+      <span class="ver" title="Version of this page">1.37</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
@@ -3872,6 +3885,48 @@ function updateVoBottom() {
   document.getElementById('voBoopCount').textContent = boopCounts[getBoopKey(item)] || 0;
 }
 
+// The cards, spread out under the How to Play board (Site 1.37; Vilmar, 13 Dec 2026): face up, at every angle, stacked and
+// overlapping across the section, with a clearing in the middle for Explore the cards and 40px of room around it. A
+// rule card, a steal card and a block card are laid last, so each is on top. The spread is the same every visit
+// (a fixed seed), and is laid again when the window changes size.
+const SPREAD_TURN = 75, SPREAD_STEP_X = 1, SPREAD_STEP_Y = .8, SPREAD_BLEED = .3; // degrees either way; a card's share between centers; how much of a card may run off a side
+function buildSpread() {
+  const field = document.getElementById('spreadField'), btn = document.getElementById('explore2');
+  if (!field || !btn) return;
+  let seed = 20261213; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const all = (CARD_DATA[currentClass] || []).filter(i => i.type === 'card' && i.image);
+  const W = field.clientWidth, H = field.clientHeight, cw = cssSize(getComputedStyle(field).getPropertyValue('--spread-w')), ch = cw * CARD_H / CARD_W;
+  const f = field.getBoundingClientRect(), b = btn.getBoundingClientRect(), pad = cssSize('var(--sp-10)');
+  const zone = { l: b.left - f.left - pad, r: b.right - f.left + pad, t: b.top - f.top - pad, b: b.bottom - f.top + pad }; // the clearing: the button and the room around it
+  const spots = [], cols = Math.ceil(W / (cw * SPREAD_STEP_X)), rows = Math.ceil(H / (ch * SPREAD_STEP_Y));
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    for (let tries = 0; tries < 6; tries++) {
+      const x = (c + .5 + (rnd() - .5) * .8) * W / cols, y = (r + .5 + (rnd() - .5) * .8) * H / rows, rot = (rnd() - .5) * 2 * SPREAD_TURN, a = rot * Math.PI / 180;
+      const hw = (cw * Math.abs(Math.cos(a)) + ch * Math.abs(Math.sin(a))) / 2, hh = (cw * Math.abs(Math.sin(a)) + ch * Math.abs(Math.cos(a))) / 2; // half the turned card's outline
+      if (y - hh < 0 || y + hh > H || x - hw < -cw * SPREAD_BLEED || x + hw > W + cw * SPREAD_BLEED) continue;
+      if (x + hw > zone.l && x - hw < zone.r && y + hh > zone.t && y - hh < zone.b) continue;
+      spots.push({ x, y, rot }); break;
+    }
+  }
+  for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; } // the order they are laid in
+  // the three laid last: the spots nearest the left, the right and the bottom of the clearing
+  const tops = [['rule', W * .2, H * .5], ['steal', W * .8, H * .5], ['block', W * .5, H * .85]].map(([type, tx, ty]) => {
+    let best = -1, bd = Infinity; spots.forEach((s, i) => { const d = Math.hypot(s.x - tx, s.y - ty); if (!s.type && d < bd) { bd = d; best = i; } });
+    if (best < 0) return null; spots[best].type = type; return spots[best];
+  }).filter(Boolean);
+  const rest = spots.filter(s => !s.type), deck = all.slice().sort(() => rnd() - .5);
+  field.textContent = '';
+  rest.concat(tops).forEach((s, i) => {
+    const pool = s.type ? all.filter(c => c.cardType === s.type) : deck, item = s.type ? pool[Math.floor(rnd() * pool.length)] : pool[i % pool.length];
+    if (!item) return;
+    const img = document.createElement('img');
+    img.className = 'spread-card'; img.src = item.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
+    img.dataset.type = item.cardType; if (s.type) img.dataset.top = s.type;
+    img.style.setProperty('--x', (s.x / W * 100) + '%'); img.style.setProperty('--y', (s.y / H * 100) + '%'); img.style.setProperty('--rot', s.rot + 'deg');
+    field.appendChild(img);
+  });
+}
+
 // The clips and what players say, in one row under the table (Site 1.32). The order is Vilmar's, 13 Dec 2026: video,
 // testimonial, video, video, testimonial, video, testimonial, video, video, testimonial, then again. Each testimonial is
 // shown once, so the row ends when they run out. The words are the players' own, as Vilmar sent them.
@@ -3936,18 +3991,57 @@ function buildClips() {
     }), { threshold: 0.6 });
     row.querySelectorAll('video').forEach((v) => io.observe(v));
   }
-  // a mouse drags the row sideways; a drag is not a press on a clip
-  let down = null;
-  row.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { down = { x: e.clientX, left: row.scrollLeft }; row.dragged = false; } });
-  window.addEventListener('pointermove', (e) => {
-    if (!down) return;
-    const dx = e.clientX - down.x;
-    if (!row.dragged && Math.abs(dx) > CLIP_SLOP) { row.dragged = true; row.classList.add('dragging'); }
-    if (row.dragged) row.scrollLeft = down.left - dx;
+  // The row is moved by the finger (or the mouse) itself (Site 1.37). On iPhones the browser's own sideways scrolling of
+  // this row kept failing to start (Vilmar, 13 Dec 2026, on Safari and Chrome, through three builds). So the browser is
+  // told to handle only up-and-down moves here (touch-action: pan-y in the CSS), and a sideways move is ours: the row
+  // follows the pointer, and coasts on when it is let go at speed. A drag is not a press on a clip.
+  let down = null, coasting = 0;
+  const coast = (v) => {
+    const id = ++coasting; let last = performance.now();
+    (function step(now) {
+      if (id !== coasting) return;
+      const dt = now - last; last = now;
+      row.scrollLeft -= v * dt; v *= Math.pow(CLIP_DECAY, dt / CLIP_FRAME);
+      if (Math.abs(v) > CLIP_REST) requestAnimationFrame(step);
+    })(last);
+  };
+  row.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    coasting++; // a touch stops a coasting row
+    down = { id: e.pointerId, x: e.clientX, left: row.scrollLeft, lastX: e.clientX, t: performance.now(), v: 0, slop: e.pointerType === 'mouse' ? CLIP_SLOP : CLIP_SLOP * 2 };
+    row.dragged = false;
   });
-  window.addEventListener('pointerup', () => { if (!down) return; down = null; row.classList.remove('dragging'); setTimeout(() => { row.dragged = false; }, 0); });
+  window.addEventListener('pointermove', (e) => {
+    if (!down || e.pointerId !== down.id) return;
+    const dx = e.clientX - down.x, now = performance.now();
+    if (!row.dragged && Math.abs(dx) > down.slop) { row.dragged = true; row.classList.add('dragging'); }
+    if (!row.dragged) return;
+    if (now > down.t) down.v = (e.clientX - down.lastX) / (now - down.t);
+    down.lastX = e.clientX; down.t = now;
+    row.scrollLeft = down.left - dx;
+  });
+  const release = (e, go) => {
+    if (!down || e.pointerId !== down.id) return;
+    const v = performance.now() - down.t < CLIP_STALE ? down.v : 0, was = row.dragged; // a finger that stopped before lifting sends nothing on
+    down = null; row.classList.remove('dragging'); setTimeout(() => { row.dragged = false; }, 0);
+    if (go && was && Math.abs(v) > CLIP_REST) coast(v);
+  };
+  window.addEventListener('pointerup', (e) => release(e, true));
+  window.addEventListener('pointercancel', (e) => release(e, false)); // the browser took the move for the page's own scroll
+  // the arrows: one piece on, or back, in a short glide; each hides at its own end of the row
+  const prev = document.getElementById('clipsPrev'), next = document.getElementById('clipsNext');
+  const ends = () => { prev.hidden = row.scrollLeft < 2; next.hidden = row.scrollLeft > row.scrollWidth - row.clientWidth - 2; };
+  const step = (dir) => {
+    const li = row.querySelector('li'), by = li.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap || 0);
+    const from = row.scrollLeft, to = Math.max(0, Math.min(row.scrollWidth - row.clientWidth, Math.round((from + dir * by) / by) * by)), id = ++coasting, t0 = performance.now(), dur = tokMs('--dur-300');
+    (function go(now) { if (id !== coasting) return; const t = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - t, 3); row.scrollLeft = from + (to - from) * e; if (t < 1) requestAnimationFrame(go); })(t0);
+  };
+  prev.addEventListener('click', () => step(-1)); next.addEventListener('click', () => step(1));
+  row.addEventListener('scroll', ends, { passive: true }); window.addEventListener('resize', ends); ends();
 }
-const CLIP_SLOP = cssSize('var(--sp-1)'); // how far a mouse moves before it is a drag
+const CLIP_SLOP = cssSize('var(--sp-1)'); // how far a mouse moves before it is a drag (a finger: twice that)
+const CLIP_DECAY = .95, CLIP_FRAME = 1000 / 60, CLIP_REST = .02; // coasting: the share of speed kept each frame, a frame's length, and the speed (px a ms) it stops at
+const CLIP_STALE = tokMs('--dur-150'); // how long after its last move a lift still counts as a flick
 
 // Any list of clips in the full-screen carousel, opened at one of them (the row of clips under the table).
 function openClips(list, idx) {
@@ -4615,6 +4709,8 @@ function init() {
   if (CONFIG.popupMode === 'card-only') document.documentElement.classList.add('mode-card-only');
   initNavMenu();
   buildClips();
+  buildSpread();
+  let spreadAgain = 0; window.addEventListener('resize', () => { cancelAnimationFrame(spreadAgain); spreadAgain = requestAnimationFrame(buildSpread); });
 }
 
 init();
@@ -4899,7 +4995,7 @@ init();
   // layer the animation moves. parkY is how far down the page its section starts.
   var boardSec = $('board'), parkedBy = 0;
   function parkY() { return boardSec.offsetTop; }
-  function atBoard() { return scrollY > parkY() - innerHeight / 2; } // the board's section is most of the screen
+  function atBoard() { var y = scrollY - parkY(); return y > -innerHeight / 2 && y < innerHeight / 2; } // the board's section is most of the screen; past it, over the spread of cards, the regular header is back
   function flight(on) { document.documentElement.classList.toggle('table', on); } // the page rests while the flight plays
   function land() { S.p = 0; S.g = 0; flight(false); busy = false; render(0, 0, performance.now()); scrollTo(0, parkY()); } // parked first, then the page moves to it: the same picture
   async function goTable() {
@@ -5118,7 +5214,7 @@ init();
   [].forEach.call(document.querySelectorAll('[data-play]'), function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); a.blur(); play(a.getAttribute('data-play')); });
   });
-  explore.addEventListener('click', goExplore);
+  explore.addEventListener('click', goExplore); $('explore2').addEventListener('click', goExplore); // the same opening, from the spread of cards
   // The box opens onto the cards only from the Explore the cards button (Vilmar, 13 Dec 2026: "let's not automate the
   // transition ... Users will have to press a button"). Scrolling at the top scrolls the page, as anywhere else.
   $('back').addEventListener('click', goBack);
