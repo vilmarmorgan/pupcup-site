@@ -1703,9 +1703,25 @@ body.glass-on .title {
 .title.stacked .w { display: block; width: fit-content; margin-inline: auto; line-height: .8 /*artwork*/; } /* the four stacked words sit a little closer */
 .title .ln, .title .w { --k: 1; font-size: calc(var(--k) * 100%); } /* each sized by script: on desktop the two lines, on phones the four words */
 
-/* the hero's two buttons, side by side (stacked on phones): Watch it played, and Explore the cards (Site 1.30) */
+/* the hero's block: the fact cards, then Explore the cards */
 .hero-cta { position: absolute; left: 50%; bottom: 4vh; translate: -50% 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); white-space: nowrap; }
 .hero-btns { display: flex; align-items: center; gap: var(--sp-3); }
+/* the clips and what players say: one row to swipe, every piece the same size, about four and a half in view on a
+   computer and two and a half on a phone (Vilmar, 13 Dec 2026) */
+.clips { position: relative; z-index: 1; padding: var(--sp-10) 0 var(--sp-12); }
+.clips-row { --n: 4.5; --gap: var(--sp-4); --ratio: 9 / 16; display: flex; gap: var(--gap); margin: 0; padding: 0 var(--sp-6); list-style: none; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity; scroll-padding: 0 var(--sp-6); scrollbar-width: none; }
+.clips-row::-webkit-scrollbar { display: none; }
+.clips-row.dragging { scroll-snap-type: none; cursor: grabbing; }
+.clips-row > li { flex: 0 0 calc((100vw - var(--gap) * 4) / var(--n)); min-width: 0; scroll-snap-align: start; }
+.clip { position: relative; display: block; box-sizing: border-box; width: 100%; aspect-ratio: var(--ratio); margin: 0; padding: 0; border-radius: var(--r-2xl); overflow: hidden;
+  border: var(--bw-1) solid color-mix(in srgb, var(--color-white) calc(var(--op-15) * 100%), transparent); color: var(--color-white); }
+.clip-v { appearance: none; cursor: pointer; font: inherit; background: var(--color-black); }
+.clip-v video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.clips-row .clip-t { display: flex; flex-direction: column; justify-content: flex-end; padding: var(--sp-5); text-align: left; }
+.clip-t .q { position: absolute; top: var(--sp-2); left: var(--sp-4); font-size: var(--fs-10xl); font-weight: var(--fw-heavy); line-height: var(--lh-none); opacity: var(--op-50); pointer-events: none; }
+.clip-t blockquote { position: relative; margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); }
+.clip-t figcaption { position: relative; margin-top: var(--sp-3); font-size: var(--fs-sm); }
 /* who the game is for and what it costs: four glass cards under the title, one row (two by two on phones) (Vilmar, 13 Dec 2026) */
 .hero-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-3); width: min(var(--w-3xl), calc(100vw - var(--sp-12) * 2)); }
 .hero-stats li { display: grid; justify-items: center; align-content: center; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-2xl); text-align: center; white-space: normal;
@@ -1787,7 +1803,7 @@ body.glass-on .title {
   background-image: linear-gradient(to bottom, color-mix(in srgb, var(--color-white) calc(var(--op-40) * 100%), transparent), color-mix(in srgb, var(--color-white) calc(var(--op-5) * 100%), transparent) 45%,
     transparent 70%, color-mix(in srgb, var(--color-white) calc(var(--op-15) * 100%), transparent)); } /* no edge line (Vilmar, 25 Nov: it read as a glow) */
 /* the white glass, written once: the title's letters and the scrollbar's track both use it */
-.glass, .sbv .tr, .hero-stats li {
+.glass, .sbv .tr, .hero-stats li, .clip-t {
   -webkit-backdrop-filter: blur(var(--sp-3)) saturate(1.7) brightness(1.25); backdrop-filter: blur(var(--sp-3)) saturate(1.7) brightness(1.25);
   background-color: color-mix(in srgb, var(--color-white) calc(var(--op-10) * 100%), transparent); }
 .sbv .th { position: absolute; left: 0; right: 0; min-height: var(--sp-3); border-radius: var(--r-pill); background: var(--ink); }
@@ -1803,6 +1819,12 @@ body.compact-head .ctl { display: none; }
   .stage { --phone: 1; }
   .hero-cta { bottom: var(--sp-6); gap: var(--sp-4); }
   .hero-btns { flex-direction: column; gap: var(--sp-2); }
+  .clips { padding: var(--sp-8) 0 var(--sp-10); }
+  .clips-row { --n: 2.5; --gap: var(--sp-2-5); padding: 0 var(--sp-5); scroll-padding: 0 var(--sp-5); }
+  .clips-row > li { flex-basis: calc((100vw - var(--gap) * 2) / var(--n)); }
+  .clip-t { padding: var(--sp-3); }
+  .clip-t .q { font-size: var(--fs-8xl); left: var(--sp-2-5); }
+  .clip-t figcaption { margin-top: var(--sp-2); font-size: var(--fs-xs); }
   .hero-stats { grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); width: calc(100vw - var(--sp-5) * 2); }
   .hero-stats li { padding: var(--sp-2-5) var(--sp-3); }
   .hero-stats b { font-size: var(--fs-xl); }
@@ -1885,8 +1907,8 @@ body.compact-head .ctl { display: none; }
       <div class="floorshadow" id="floorShadow"></div>
       <div class="box-view" id="boxView"><div class="fit" id="fit"></div></div>
       <div class="hero-cta" id="heroCta">
-        <ul class="hero-stats" id="heroStats" aria-label="About the game"><li><b>4–6</b><span>players</span></li><li><b>7+</b><span>ages</span></li><li><b>10–30</b><span>minutes</span></li><li><b>$30</b><span>free U.S. shipping</span></li></ul>
-        <div class="hero-btns"><button class="explore" type="button" id="watch"><span aria-hidden="true">▶</span> Watch it played</button><button class="explore" type="button" id="explore">Explore the cards <span aria-hidden="true">↓</span></button></div>
+        <ul class="hero-stats" id="heroStats" aria-label="About the game"><li><b>4–6</b><span>players</span></li><li><b>7+</b><span>ages</span></li><li><b>10–20</b><span>mins play time</span></li><li><b>$30</b><span>free U.S. shipping</span></li></ul>
+        <div class="hero-btns"><button class="explore" type="button" id="explore">Explore the cards <span aria-hidden="true">↓</span></button></div>
       </div>
       <div class="table-ui" id="tableUi">
         <div class="ctl l"><a href="#" data-play="newGame"><span aria-hidden="true">↻</span> New game</a><a href="#" data-play="customise"><span aria-hidden="true">🎨</span> Customise</a></div>
@@ -1894,13 +1916,15 @@ body.compact-head .ctl { display: none; }
       </div>
     </div>
   </section>
+  <!-- under the table: clips of the game being played, mixed with what players say -->
+  <section class="clips" id="clips" aria-label="Pupcup being played, and what players say"><ul class="clips-row" id="clipsRow"></ul></section>
   <!-- below the table: the parody note, the copyright, and the page's version (just the number: it's for us) -->
   <footer class="site-foot">
     <p class="parody">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</p>
     <div class="foot-row">
       <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
       <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-      <span class="ver" title="Version of this page">1.31</span>
+      <span class="ver" title="Version of this page">1.32</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
@@ -2338,9 +2362,10 @@ const viewport = document.getElementById('canvas-viewport');
 const world    = document.getElementById('canvas-world');
 const overlay  = document.getElementById('overlay');
 
-let bodyScrollLockCount = 0;
+let bodyScrollLockCount = 0, bodyLockY = 0;
 function lockBodyScroll() {
   bodyScrollLockCount++;
+  if (bodyScrollLockCount === 1) { bodyLockY = window.scrollY; document.body.style.top = (-bodyLockY) + 'px'; } // the page stays where it was (a popup can now open from far down it)
   document.body.style.position = 'fixed';
   document.body.style.width = '100%';
   document.body.style.height = '100%';
@@ -2351,6 +2376,8 @@ function unlockBodyScroll() {
     document.body.style.position = '';
     document.body.style.width = '';
     document.body.style.height = '';
+    document.body.style.top = '';
+    window.scrollTo(0, bodyLockY);
   }
 }
 const hint     = document.getElementById('hint');
@@ -3839,13 +3866,83 @@ function updateVoBottom() {
   document.getElementById('voBoopCount').textContent = boopCounts[getBoopKey(item)] || 0;
 }
 
-// From the hero's Watch it played (Site 1.30): the same carousel, on every real clip, the Game Night ones first.
-function openPlayClips() {
+// The clips and what players say, in one row under the table (Site 1.32). The order is Vilmar's, 13 Dec 2026: video,
+// testimonial, video, video, testimonial, video, testimonial, video, video, testimonial, then again. Each testimonial is
+// shown once, so the row ends when they run out. The words are the players' own, as Vilmar sent them.
+const TESTIMONIALS = [
+  { name: 'Eileen B.', text: 'We just played Pupcup. It was hilarious! My 20 year old son, who doesn’t like games, wanted to keep playing. My 85 year old mother thought it was a riot. We all had so much fun!' },
+  { name: 'Lady Michelle', text: 'We Play Pupcup on a regular basis!' },
+  { name: 'Josh M.', text: 'The best game!' },
+  { name: 'Nils T.', text: 'Pupcup was a HIT with my brother and his family! We played with our niece and nephew, and they played with their cousins today. They all wanted to know the name because everyone was having so much fun!' },
+  { name: 'Carlo R.', text: 'Everyone in my family is a fan of Pupcup!' },
+  { name: 'Regina R.', text: 'We want to know when you’ll have an expansion set!' }
+];
+const CLIP_ORDER = 'VTVVTVTVVT';
+const CLIP_SIZES = ['--fs-2xl', '--fs-xl', '--fs-lg', '--fs-md', '--fs-sm', '--fs-xs', '--fs-xxs']; // a quote takes the largest that fits its card
+function fitQuotes() {
+  document.querySelectorAll('#clipsRow .clip-t').forEach((card) => {
+    const bq = card.querySelector('blockquote'), pad = parseFloat(getComputedStyle(card).paddingTop);
+    // bottom-aligned text overflows upward, where scrollHeight doesn't count it: the quote's top is read against the card's
+    for (const size of CLIP_SIZES) { bq.style.fontSize = 'var(' + size + ')'; if (bq.getBoundingClientRect().top >= card.getBoundingClientRect().top + pad - 1 && bq.scrollWidth <= bq.clientWidth + 1) break; }
+  });
+}
+function buildClips() {
+  const row = document.getElementById('clipsRow');
+  if (!row) return;
   const all = buildManifestVideoItems();
-  if (all.length === 0) return;
-  voVideoItems = all.filter(v => v.caption === 'Game Night').concat(all.filter(v => v.caption !== 'Game Night'));
-  voActiveIdx = 0;
-  currentVideoItem = voVideoItems[0];
+  const vids = all.filter(v => v.caption === 'Game Night').concat(all.filter(v => v.caption !== 'Game Night' && !v.rule), all.filter(v => v.rule));
+  const used = [];
+  let vi = 0, ti = 0;
+  for (let k = 0; ti < TESTIMONIALS.length; k++) {
+    const li = document.createElement('li');
+    if (CLIP_ORDER[k % CLIP_ORDER.length] === 'V') {
+      if (vi >= vids.length) continue; // out of clips: the testimonials that are left still follow
+      const item = vids[vi++], idx = used.push(item) - 1;
+      li.innerHTML = '<button class="clip clip-v" type="button"><video muted loop playsinline preload="none"></video></button>';
+      const b = li.firstChild, v = b.firstChild;
+      b.setAttribute('aria-label', 'Play the clip: ' + item.caption);
+      v.poster = item.poster; v.dataset.src = item.video;
+      b.addEventListener('click', () => { if (!row.dragged) openClips(used, idx); });
+    } else {
+      const t = TESTIMONIALS[ti++];
+      li.innerHTML = '<figure class="clip clip-t"><span class="q" aria-hidden="true">“</span><blockquote></blockquote><figcaption></figcaption></figure>';
+      li.querySelector('blockquote').textContent = t.text;
+      li.querySelector('figcaption').textContent = t.name;
+    }
+    row.appendChild(li);
+  }
+  fitQuotes();
+  window.addEventListener('resize', fitQuotes);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitQuotes);
+  // a clip plays, muted, while most of it is in view, and rests when it leaves
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window && !still) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      const v = e.target;
+      if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; const pl = v.play(); if (pl && pl.catch) pl.catch(() => {}); }
+      else v.pause();
+    }), { threshold: 0.6 });
+    row.querySelectorAll('video').forEach((v) => io.observe(v));
+  }
+  // a mouse drags the row sideways; a drag is not a press on a clip
+  let down = null;
+  row.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { down = { x: e.clientX, left: row.scrollLeft }; row.dragged = false; } });
+  window.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const dx = e.clientX - down.x;
+    if (!row.dragged && Math.abs(dx) > CLIP_SLOP) { row.dragged = true; row.classList.add('dragging'); }
+    if (row.dragged) row.scrollLeft = down.left - dx;
+  });
+  window.addEventListener('pointerup', () => { if (!down) return; down = null; row.classList.remove('dragging'); setTimeout(() => { row.dragged = false; }, 0); });
+}
+const CLIP_SLOP = cssSize('var(--sp-1)'); // how far a mouse moves before it is a drag
+
+// Any list of clips in the full-screen carousel, opened at one of them (the row of clips under the table).
+function openClips(list, idx) {
+  if (!list.length) return;
+  voVideoItems = list;
+  voActiveIdx = idx;
+  currentVideoItem = list[idx];
   buildVoCarousel();
   document.getElementById('videoOverlay').classList.add('active');
   lockBodyScroll();
@@ -4505,6 +4602,7 @@ window.pupCanvas = {
 function init() {
   if (CONFIG.popupMode === 'card-only') document.documentElement.classList.add('mode-card-only');
   initNavMenu();
+  buildClips();
 }
 
 init();
@@ -4602,7 +4700,7 @@ init();
   function fade(list, o) { o = Math.round(o * 1000) / 1000; for (var i = 0; i < list.length; i++) css(list[i], 'opacity', o); }
 
   // ── layout: measured once per screen size ──
-  var title = $('title'), l1 = title.children[0], l2 = title.children[1], floorShadow = $('floorShadow'), explore = $('explore'), heroCta = $('heroCta'), watch = $('watch'), felt = $('felt'),
+  var title = $('title'), l1 = title.children[0], l2 = title.children[1], floorShadow = $('floorShadow'), explore = $('explore'), heroCta = $('heroCta'), felt = $('felt'),
       tableUi = $('tableUi'), game = $('game'), boxView = $('boxView'), stage = $('stage'), island = $('island');
   var M = {};
   function isPhone() { return getComputedStyle(stage).getPropertyValue('--phone').trim() === '1'; } // set by the phone rules in the CSS
@@ -4992,7 +5090,6 @@ init();
     a.addEventListener('click', function (e) { e.preventDefault(); a.blur(); play(a.getAttribute('data-play')); });
   });
   explore.addEventListener('click', goExplore);
-  watch.addEventListener('click', function () { if (!busy && !gridOn) openPlayClips(); }); // the play clips, straight from the first screen
   // The box opens onto the cards only from the Explore the cards button (Vilmar, 13 Dec 2026: "let's not automate the
   // transition ... Users will have to press a button"). Scrolling at the top scrolls the page, as anywhere else.
   $('back').addEventListener('click', goBack);
