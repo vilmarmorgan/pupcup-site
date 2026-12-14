@@ -1705,11 +1705,10 @@ body.glass-on .title {
 
 /* the hero's block: the fact cards, then Explore the cards */
 .hero-cta { position: absolute; left: 50%; bottom: 4vh; translate: -50% 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); white-space: nowrap; }
-.hero-btns { display: flex; align-items: center; gap: var(--sp-3); }
 /* the cards, spread out under the board, with a clearing for Explore the cards (Vilmar, 13 Dec 2026) */
-.spread { position: relative; z-index: 1; height: 100vh; height: 100dvh; margin-top: var(--sp-16); overflow-x: clip; }
-.spread-field { --spread-w: var(--w-40); --card-ratio: 280 / 381; position: absolute; inset: 0; }
-.spread-card { position: absolute; left: var(--x); top: var(--y); width: var(--spread-w); aspect-ratio: var(--card-ratio); translate: -50% -50%; rotate: var(--rot); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); object-fit: cover; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.spread { --spread-w: var(--w-80); --spread-tall: 4.4; position: relative; z-index: 1; height: calc(var(--spread-w) * var(--spread-tall)); margin-top: var(--sp-16); overflow-x: clip; } /* tall enough for a card above and below the clearing; not tied to the window's height, so it holds still */
+.spread-field { --card-ratio: 280 / 381; position: absolute; inset: 0; }
+.spread-card { position: absolute; left: calc(50% + var(--x)); top: calc(50% + var(--y)); width: var(--spread-w); aspect-ratio: var(--card-ratio); translate: -50% -50%; rotate: var(--rot); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); object-fit: cover; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .spread-btn { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; white-space: nowrap; }
 .board { position: relative; height: 100vh; height: 100dvh; margin-top: var(--sp-12); pointer-events: none; } /* as much room above the board as the row leaves below itself: twice the gap (Vilmar, 13 Dec 2026) */ /* room for the table, which is drawn by the scene above */
 /* the clips and what players say: one row to swipe, every piece the same size, about four and a half in view on a
@@ -1832,11 +1831,10 @@ body.compact-head .ctl { display: none; }
 @media (max-width: 600px) {
   .stage { --phone: 1; }
   .hero-cta { bottom: var(--sp-6); gap: var(--sp-4); }
-  .hero-btns { flex-direction: column; gap: var(--sp-2); }
   .clips { padding: var(--sp-8) 0 var(--sp-10); }
   .clips-row { --n: 1.8; --gap: var(--sp-2-5); padding: 0 var(--sp-5); } /* all of the first piece and most of the second (Vilmar, 13 Dec 2026) */
   .board { margin-top: var(--sp-10); }
-  .spread-field { --spread-w: var(--w-28); }
+  .spread { --spread-w: var(--w-56); }
   .clips-row > li { flex-basis: calc((100vw - var(--gap) * 2) / var(--n)); }
   .clips-row .clip-t { --q-w: var(--size-xl); --q-pad: var(--sp-4); }
   .clip-t figcaption { margin-top: var(--sp-2); font-size: var(--fs-xs); }
@@ -1923,7 +1921,6 @@ body.compact-head .ctl { display: none; }
       <div class="box-view" id="boxView"><div class="fit" id="fit"></div></div>
       <div class="hero-cta" id="heroCta">
         <ul class="hero-stats" id="heroStats" aria-label="About the game"><li><b>4–6</b><span>players</span></li><li><b>7+</b><span>ages</span></li><li><b>10–20</b><span>mins play time</span></li><li><b>$30</b><span>free U.S. shipping</span></li></ul>
-        <div class="hero-btns"><button class="explore" type="button" id="explore">Explore the cards <span aria-hidden="true">↓</span></button></div>
       </div>
       <div class="table-ui" id="tableUi">
         <div class="ctl l"><a href="#" data-play="newGame"><span aria-hidden="true">↻</span> New game</a><a href="#" data-play="customise"><span aria-hidden="true">🎨</span> Customise</a></div>
@@ -1936,14 +1933,14 @@ body.compact-head .ctl { display: none; }
   <!-- the How to Play board's place on the page: the table itself (in the scene above) is set down here at rest -->
   <section class="board" id="board" aria-label="How to play"></section>
   <!-- the cards, spread out, with Explore the cards in a clearing among them -->
-  <section class="spread" id="spread" aria-label="The cards"><div class="spread-field" id="spreadField" aria-hidden="true"></div><button class="explore spread-btn" type="button" id="explore2">Explore the cards <span aria-hidden="true">→</span></button></section>
+  <section class="spread" id="spread" aria-label="The cards"><div class="spread-field" id="spreadField" aria-hidden="true"></div><button class="explore spread-btn" type="button" id="explore">Explore the cards <span aria-hidden="true">→</span></button></section>
   <!-- below the table: the parody note, the copyright, and the page's version (just the number: it's for us) -->
   <footer class="site-foot">
     <p class="parody">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</p>
     <div class="foot-row">
       <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
       <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-      <span class="ver" title="Version of this page">1.37</span>
+      <span class="ver" title="Version of this page">1.38</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
@@ -3888,32 +3885,48 @@ function updateVoBottom() {
 // The cards, spread out under the How to Play board (Site 1.37; Vilmar, 13 Dec 2026): face up, at every angle, stacked and
 // overlapping across the section, with a clearing in the middle for Explore the cards and 40px of room around it. A
 // rule card, a steal card and a block card are laid last, so each is on top. The spread is the same every visit
-// (a fixed seed), and is laid again when the window changes size.
-const SPREAD_TURN = 75, SPREAD_STEP_X = 1, SPREAD_STEP_Y = .8, SPREAD_BLEED = .3; // degrees either way; a card's share between centers; how much of a card may run off a side
+// (a fixed seed). Site 1.38: it is laid once per page load and then held (on a phone the browser's bar coming and going
+// resizes the window, and the spread was changing under his finger); each card is placed from the section's middle, so
+// the clearing keeps its room whatever the window does afterwards. Cards twice the size, half as many, spread wider.
+const SPREAD_TURN = 75, SPREAD_COVER = 1.1, SPREAD_TRIES = 40, SPREAD_BLEED = .4; // degrees either way; cards per card-sized piece of the section; places tried for each card; the share of an upright card's width that may run off a side
 function buildSpread() {
-  const field = document.getElementById('spreadField'), btn = document.getElementById('explore2');
-  if (!field || !btn) return;
+  const field = document.getElementById('spreadField'), btn = document.getElementById('explore');
+  if (!field || !btn || field.childElementCount) return; // laid once
   let seed = 20261213; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const all = (CARD_DATA[currentClass] || []).filter(i => i.type === 'card' && i.image);
   const W = field.clientWidth, H = field.clientHeight, cw = cssSize(getComputedStyle(field).getPropertyValue('--spread-w')), ch = cw * CARD_H / CARD_W;
   const f = field.getBoundingClientRect(), b = btn.getBoundingClientRect(), pad = cssSize('var(--sp-10)');
   const zone = { l: b.left - f.left - pad, r: b.right - f.left + pad, t: b.top - f.top - pad, b: b.bottom - f.top + pad }; // the clearing: the button and the room around it
-  const spots = [], cols = Math.ceil(W / (cw * SPREAD_STEP_X)), rows = Math.ceil(H / (ch * SPREAD_STEP_Y));
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    for (let tries = 0; tries < 6; tries++) {
-      const x = (c + .5 + (rnd() - .5) * .8) * W / cols, y = (r + .5 + (rnd() - .5) * .8) * H / rows, rot = (rnd() - .5) * 2 * SPREAD_TURN, a = rot * Math.PI / 180;
+  // how many: a share of the section's area, in cards. Each is put where it is farthest from the ones already down
+  // (the best of SPREAD_TRIES places), so they spread out instead of bunching.
+  const spots = [], count = Math.round(W * H / (cw * ch) * SPREAD_COVER);
+  for (let n = 0; n < count; n++) {
+    let best = null, bd = -1;
+    for (let tries = 0; tries < SPREAD_TRIES; tries++) {
+      const edge = cw * (.5 - SPREAD_BLEED), x = edge + rnd() * (W - edge * 2), y = rnd() * H, rot = (rnd() - .5) * 2 * SPREAD_TURN, a = rot * Math.PI / 180;
       const hw = (cw * Math.abs(Math.cos(a)) + ch * Math.abs(Math.sin(a))) / 2, hh = (cw * Math.abs(Math.sin(a)) + ch * Math.abs(Math.cos(a))) / 2; // half the turned card's outline
-      if (y - hh < 0 || y + hh > H || x - hw < -cw * SPREAD_BLEED || x + hw > W + cw * SPREAD_BLEED) continue;
+      if (y - hh < 0 || y + hh > H) continue;
       if (x + hw > zone.l && x - hw < zone.r && y + hh > zone.t && y - hh < zone.b) continue;
-      spots.push({ x, y, rot }); break;
+      const d = spots.reduce((m, q) => Math.min(m, Math.hypot(q.x - x, q.y - y)), Infinity);
+      if (d > bd) { bd = d; best = { x, y, rot, hh }; }
     }
+    if (best) spots.push(best);
   }
+  const lift = spots.reduce((m, q) => Math.min(m, q.y - q.hh), Infinity); // the cards above the clearing move up until the highest starts at the section's top: the gap under the board is then the section's margin alone
+  spots.forEach(q => { if (q.y + q.hh < zone.t) q.y -= lift; });
   for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; } // the order they are laid in
-  // the three laid last: the spots nearest the left, the right and the bottom of the clearing
-  const tops = [['rule', W * .2, H * .5], ['steal', W * .8, H * .5], ['block', W * .5, H * .85]].map(([type, tx, ty]) => {
-    let best = -1, bd = Infinity; spots.forEach((s, i) => { const d = Math.hypot(s.x - tx, s.y - ty); if (!s.type && d < bd) { bd = d; best = i; } });
-    if (best < 0) return null; spots[best].type = type; return spots[best];
-  }).filter(Boolean);
+  // the three laid last, so on top: the three spots farthest from one another, so none of them lies over another
+  const under = (a, b) => { const r = -b.rot * Math.PI / 180, dx = a.x - b.x, dy = a.y - b.y; return Math.abs(dx * Math.cos(r) - dy * Math.sin(r)) < cw / 2 && Math.abs(dx * Math.sin(r) + dy * Math.cos(r)) < ch / 2; }; // a's middle lies under b
+  let trio = null, far = -1; const seen = q => q.x > cw * SPREAD_BLEED && q.x < W - cw * SPREAD_BLEED; // its middle is well inside the screen
+  for (let pass = 0; pass < 3 && !trio; pass++) // first: all three well on screen and none over another's middle; then: none over another's middle; then: the farthest apart
+  for (let i = 0; i < spots.length; i++) for (let j = i + 1; j < spots.length; j++) for (let k = j + 1; k < spots.length; k++) {
+    const t = [spots[i], spots[j], spots[k]];
+    if (pass < 1 && !t.every(seen)) continue;
+    if (pass < 2 && t.some(a => t.some(b => a !== b && under(a, b)))) continue;
+    const d = Math.min(Math.hypot(t[0].x - t[1].x, t[0].y - t[1].y), Math.hypot(t[0].x - t[2].x, t[0].y - t[2].y), Math.hypot(t[1].x - t[2].x, t[1].y - t[2].y));
+    if (d > far) { far = d; trio = t; }
+  }
+  const tops = trio || []; ['rule', 'steal', 'block'].forEach((type, i) => { if (tops[i]) tops[i].type = type; });
   const rest = spots.filter(s => !s.type), deck = all.slice().sort(() => rnd() - .5);
   field.textContent = '';
   rest.concat(tops).forEach((s, i) => {
@@ -3922,7 +3935,7 @@ function buildSpread() {
     const img = document.createElement('img');
     img.className = 'spread-card'; img.src = item.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.draggable = false;
     img.dataset.type = item.cardType; if (s.type) img.dataset.top = s.type;
-    img.style.setProperty('--x', (s.x / W * 100) + '%'); img.style.setProperty('--y', (s.y / H * 100) + '%'); img.style.setProperty('--rot', s.rot + 'deg');
+    img.style.setProperty('--x', Math.round(s.x - W / 2) + 'px'); img.style.setProperty('--y', Math.round(s.y - H / 2) + 'px'); img.style.setProperty('--rot', s.rot + 'deg'); // placed from the middle
     field.appendChild(img);
   });
 }
@@ -4709,8 +4722,7 @@ function init() {
   if (CONFIG.popupMode === 'card-only') document.documentElement.classList.add('mode-card-only');
   initNavMenu();
   buildClips();
-  buildSpread();
-  let spreadAgain = 0; window.addEventListener('resize', () => { cancelAnimationFrame(spreadAgain); spreadAgain = requestAnimationFrame(buildSpread); });
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(buildSpread, buildSpread); // once, when the button has its final width
 }
 
 init();
@@ -5214,7 +5226,7 @@ init();
   [].forEach.call(document.querySelectorAll('[data-play]'), function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); a.blur(); play(a.getAttribute('data-play')); });
   });
-  explore.addEventListener('click', goExplore); $('explore2').addEventListener('click', goExplore); // the same opening, from the spread of cards
+  explore.addEventListener('click', goExplore); // the one Explore the cards button, in the spread of cards (Site 1.38; it was also on the first screen)
   // The box opens onto the cards only from the Explore the cards button (Vilmar, 13 Dec 2026: "let's not automate the
   // transition ... Users will have to press a button"). Scrolling at the top scrolls the page, as anywhere else.
   $('back').addEventListener('click', goBack);
