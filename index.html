@@ -1721,6 +1721,7 @@ body.glass-on .title {
 /* a testimonial (Vilmar, 13 Dec 2026): 32px of room all round; the quote mark sits above the first line, behind the words,
    reaching down over the top half of the first line, faint, with 30% of its width past the card's left edge, cut off */
 .clips-row .clip-t { --q-w: var(--w-28); --q-pad: var(--sp-8); --q-out: .3; display: flex; flex-direction: column; justify-content: flex-end; padding: var(--q-pad); text-align: left; isolation: isolate;
+  background-color: color-mix(in srgb, var(--color-white) calc(var(--op-10) * 100%), transparent); /* the glass's tint without its blur: six blurring cards over a moving background, in a row that slides, were too much for a phone */
   border: var(--bw-1) solid color-mix(in srgb, var(--color-white) calc(var(--op-15) * 100%), transparent); }
 .clip-t blockquote { --q-up: .6; position: relative; margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); } /* a share of the letter size: half a line down */
 .clip-t .q { position: absolute; z-index: -1; left: calc(var(--q-w) * var(--q-out) * -1 - var(--q-pad)); bottom: calc(100% - var(--q-up) * 1em/*artwork*/); width: var(--q-w); height: auto; fill: currentColor; opacity: var(--op-15); pointer-events: none; }
@@ -1806,7 +1807,7 @@ body.glass-on .title {
   background-image: linear-gradient(to bottom, color-mix(in srgb, var(--color-white) calc(var(--op-40) * 100%), transparent), color-mix(in srgb, var(--color-white) calc(var(--op-5) * 100%), transparent) 45%,
     transparent 70%, color-mix(in srgb, var(--color-white) calc(var(--op-15) * 100%), transparent)); } /* no edge line (Vilmar, 25 Nov: it read as a glow) */
 /* the white glass, written once: the title's letters and the scrollbar's track both use it */
-.glass, .sbv .tr, .hero-stats li, .clip-t {
+.glass, .sbv .tr, .hero-stats li {
   -webkit-backdrop-filter: blur(var(--sp-3)) saturate(1.7) brightness(1.25); backdrop-filter: blur(var(--sp-3)) saturate(1.7) brightness(1.25);
   background-color: color-mix(in srgb, var(--color-white) calc(var(--op-10) * 100%), transparent); }
 .sbv .th { position: absolute; left: 0; right: 0; min-height: var(--sp-3); border-radius: var(--r-pill); background: var(--ink); }
@@ -1929,7 +1930,7 @@ body.compact-head .ctl { display: none; }
     <div class="foot-row">
       <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
       <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-      <span class="ver" title="Version of this page">1.35</span>
+      <span class="ver" title="Version of this page">1.36</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
@@ -4910,11 +4911,21 @@ init();
   }
   // a short glide of the page for the header's own buttons (never from scrolling)
   function glide(y) { var from = scrollY; return tween(ms('--dur-1000'), function (t) { scrollTo(0, lerp(from, y, sine(t))); }); }
+  var REST_AT = .15; // a share of the screen: how far the page moves before the scene rests
+  function rest() { // the table kept in its section and the header in step, nothing else drawn
+    var y = parkY();
+    if (y !== parkedBy) { parkedBy = y; [felt, tableUi].forEach(function (n) { css(n, 'marginTop', y + 'px'); css(n, 'marginBottom', (-y) + 'px'); }); }
+    var practice = atBoard();
+    if (practice !== document.body.classList.contains('practice')) { document.body.classList.toggle('practice', practice); PupHeader.set({ practice: practice }); headMode(); }
+  }
   function loop(now) {
     var dt = now - last; last = now;
     if (!gridOn) {
       if (!busy) S.p = 0;
-      render(S.p, S.g, now);
+      // Once the page has moved on from the first screen, the scene stops being redrawn (the box stops bobbing): only the
+      // table's place and the header are kept up. Redrawing the whole scene every frame while the row and its clips were
+      // on screen was more than a phone could carry (Vilmar, 13 Dec 2026: the row took ten swipes to move, then the page crashed).
+      if (!busy && scrollY > innerHeight * REST_AT) rest(); else render(S.p, S.g, now);
     }
     requestAnimationFrame(loop);
   }
@@ -5150,7 +5161,7 @@ init();
     if (!waiting) while (depth < n) { depth++; history.pushState({ pup: depth }, ''); }
     if (depth > n) { skipPops++; history.go(n - depth); depth = n; }
   }
-  ACT.forEach(function (t) { addEventListener(t, function () { if (waiting) hsync(true); }, true); });
+  ACT.forEach(function (t) { addEventListener(t, function () { if (waiting) hsync(true); }, { capture: true, passive: true }); }); // passive: never in the way of a swipe
   addEventListener('popstate', function (e) {
     var to = (e.state && e.state.pup) || 0;
     if (skipPops) { skipPops--; depth = to; return; } // our own step back, after a layer was closed on the page
