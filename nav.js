@@ -19,7 +19,7 @@
 (function () {
   var LINKS = [
     { label: 'Home', href: '/' },
-    { label: 'Buy Now', href: 'https://shop.playpupcup.com/products/play-pupcup-game', external: true },
+    { label: 'Buy Now', href: 'https://shop.playpupcup.com/products/play-pupcup-game?variant=46863370289308', external: true },
     { label: 'How to Play', href: '/howtoplay/' },
     { label: 'Kickstarter Backers', href: '/kickstarter/' },
     { label: 'Rated Arf', href: 'https://ratedarf.com/', external: true, newTab: true, sub: 'Adult-Only NSFW Game' }

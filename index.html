@@ -39,7 +39,7 @@
   "category": "Card Game",
   "url": "https://playpupcup.com/",
   "image": "https://playpupcup.com/og-image.png",
-  "offers": { "@type": "Offer", "price": "30.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://shop.playpupcup.com/products/play-pupcup-game" }
+  "offers": { "@type": "Offer", "price": "30.00", "priceCurrency": "USD", "availability": "https://schema.org/InStock", "url": "https://shop.playpupcup.com/products/play-pupcup-game?variant=46863370289308" }
 }
 </script>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -239,9 +239,6 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
-  /* who the game is for and what it costs, under the tagline (Site 1.29): from the box (players, ages), the FAQ (time) and the shop (price) */
-  .hero-facts { display: block; margin-top: var(--sp-1); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
-  .hero-facts span { display: inline-block; margin: 0 var(--sp-2); white-space: nowrap; }
   .badge-steal { background: #e74c3c; color: white; }
   .badge-block { background: #3498db; color: white; }
   .badge-rule  { background: #9b59b6; color: white; }
@@ -1669,7 +1666,7 @@ html.cards .bg { opacity: var(--op-0); }
 body.grid-on .back { opacity: var(--op-100); transform: none; pointer-events: auto; }
 /* the scroll journey: a tall section; the stage stays put while you scroll through it */
 .journey { position: relative; z-index: 1; height: 260vh; } /* a shorter scroll: the table now arrives while the box is still turning */
-.stage { --seat-top: var(--sp-16); --phone: 0; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-x: clip; overflow-y: visible; --hero-foot-h: 0px; } /* the hero footer's height, measured: Explore sits just above it */
+.stage { --seat-top: var(--sp-16); --phone: 0; position: sticky; top: 0; height: 100vh; height: 100dvh; overflow-x: clip; overflow-y: visible; }
 /* clipped at the sides only: scrolled on to the footer, the table's drop shadow shows in full below it (Vilmar, 25 Nov 2026).
    Nothing reaches past the top or bottom while the stage is pinned: the title has gone and the table is in place by then */ /* dvh: the part the browser's own bars leave visible (phones), so nothing sits under them */
 
@@ -1707,7 +1704,14 @@ body.glass-on .title {
 .title .ln, .title .w { --k: 1; font-size: calc(var(--k) * 100%); } /* each sized by script: on desktop the two lines, on phones the four words */
 
 /* the hero's two buttons, side by side (stacked on phones): Watch it played, and Explore the cards (Site 1.30) */
-.hero-cta { position: absolute; left: 50%; bottom: calc(4vh + var(--hero-foot-h)); translate: -50% 0; z-index: 6; display: flex; align-items: center; gap: var(--sp-3); white-space: nowrap; }
+.hero-cta { position: absolute; left: 50%; bottom: 4vh; translate: -50% 0; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: var(--sp-5); white-space: nowrap; }
+.hero-btns { display: flex; align-items: center; gap: var(--sp-3); }
+/* who the game is for and what it costs: four glass cards under the title, one row (two by two on phones) (Vilmar, 13 Dec 2026) */
+.hero-stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-3); width: min(var(--w-3xl), calc(100vw - var(--sp-12) * 2)); }
+.hero-stats li { display: grid; justify-items: center; align-content: center; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-2xl); text-align: center; white-space: normal;
+  border: var(--bw-1) solid color-mix(in srgb, var(--color-white) calc(var(--op-15) * 100%), transparent); }
+.hero-stats b { font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
+.hero-stats span { font-size: var(--fs-sm); line-height: var(--lh-tight); }
 .explore { appearance: none; border: 0; cursor: pointer; font: inherit;
   color: var(--ink); font-size: var(--fs-xl); font-weight: var(--fw-semibold); display: inline-flex; gap: var(--sp-2); align-items: center;
   padding: var(--sp-3) var(--sp-6); border-radius: var(--r-pill); text-decoration: none;
@@ -1783,7 +1787,7 @@ body.glass-on .title {
   background-image: linear-gradient(to bottom, color-mix(in srgb, var(--color-white) calc(var(--op-40) * 100%), transparent), color-mix(in srgb, var(--color-white) calc(var(--op-5) * 100%), transparent) 45%,
     transparent 70%, color-mix(in srgb, var(--color-white) calc(var(--op-15) * 100%), transparent)); } /* no edge line (Vilmar, 25 Nov: it read as a glow) */
 /* the white glass, written once: the title's letters and the scrollbar's track both use it */
-.glass, .sbv .tr {
+.glass, .sbv .tr, .hero-stats li {
   -webkit-backdrop-filter: blur(var(--sp-3)) saturate(1.7) brightness(1.25); backdrop-filter: blur(var(--sp-3)) saturate(1.7) brightness(1.25);
   background-color: color-mix(in srgb, var(--color-white) calc(var(--op-10) * 100%), transparent); }
 .sbv .th { position: absolute; left: 0; right: 0; min-height: var(--sp-3); border-radius: var(--r-pill); background: var(--ink); }
@@ -1797,7 +1801,11 @@ body.compact-head.grid-on .back { display: none; } /* the pill's back button tak
 body.compact-head .ctl { display: none; }
 @media (max-width: 600px) {
   .stage { --phone: 1; }
-  .hero-cta { bottom: calc(var(--sp-6) + var(--hero-foot-h)); flex-direction: column; gap: var(--sp-2); }
+  .hero-cta { bottom: var(--sp-6); gap: var(--sp-4); }
+  .hero-btns { flex-direction: column; gap: var(--sp-2); }
+  .hero-stats { grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); width: calc(100vw - var(--sp-5) * 2); }
+  .hero-stats li { padding: var(--sp-2-5) var(--sp-3); }
+  .hero-stats b { font-size: var(--fs-xl); }
   .explore { font-size: var(--fs-lg); white-space: nowrap; }
   /* the table fills the screen once it has settled (Vilmar, 25 Nov) */
   .felt { inset: var(--sp-4); border-radius: var(--r-3xl); transition: inset var(--dur-700) var(--ease-in-out), border-radius var(--dur-700) var(--ease-in-out); }
@@ -1836,13 +1844,13 @@ body.compact-head .ctl { display: none; }
       <button class="hero-burger" type="button" id="heroBurger" aria-label="Open menu"><span></span><span></span><span></span></button>
       <a class="hero-logo-link" href="./" id="logo"><img class="hero-logo" src="images/Pupcup-logo-horizontal.svg" alt="Pupcup"></a>
     </div>
-    <div class="hero-actions"><a class="hero-btn hero-btn-howto" href="howtoplay/" data-howto>How to Play</a><a class="hero-btn hero-btn-buy" href="https://shop.playpupcup.com/products/play-pupcup-game" rel="noopener">Buy Now</a></div>
+    <div class="hero-actions"><a class="hero-btn hero-btn-howto" href="howtoplay/" data-howto>How to Play</a><a class="hero-btn hero-btn-buy" href="https://shop.playpupcup.com/products/play-pupcup-game?variant=46863370289308" rel="noopener">Buy Now</a></div>
     <div class="hero-side hero-side-r"><!-- compact practice game: Customise and Watch a video -->
       <a class="hero-icon" href="#" data-play="customise" aria-label="Customise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg></a>
       <a class="hero-icon" href="howtoplay/" aria-label="Watch a video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></a>
     </div>
   </div>
-  <div class="hero-mission">A card game that brings people together to bark, growl, and howl with laughter.<span class="hero-facts"><span>4 to 6 players · Ages 7+ · 10 to 30 minutes</span><span>$30 with free U.S. shipping</span></span></div>
+  <div class="hero-mission">A card game that brings people together to bark, growl, and howl with laughter.</div>
 </div>
 
 
@@ -1876,16 +1884,10 @@ body.compact-head .ctl { display: none; }
       <div class="felt" id="felt"><iframe class="game" id="game" src="landing/?embed" title="Practice game"></iframe></div>
       <div class="floorshadow" id="floorShadow"></div>
       <div class="box-view" id="boxView"><div class="fit" id="fit"></div></div>
-      <div class="hero-cta" id="heroCta"><button class="explore" type="button" id="watch"><span aria-hidden="true">▶</span> Watch it played</button><button class="explore" type="button" id="explore">Explore the cards <span aria-hidden="true">↓</span></button></div>
-      <footer class="site-foot in-hero" id="heroFoot">
-        <p class="parody">Pupcup characters are original fictional parodies and are not affiliated with, endorsed by, or sponsored by any real person.</p>
-        <div class="foot-row">
-          <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
-          <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-          <span class="ver" title="Version of this page">1.30</span>
-          <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
-        </div>
-      </footer>
+      <div class="hero-cta" id="heroCta">
+        <ul class="hero-stats" id="heroStats" aria-label="About the game"><li><b>4–6</b><span>players</span></li><li><b>7+</b><span>ages</span></li><li><b>10–30</b><span>minutes</span></li><li><b>$30</b><span>free U.S. shipping</span></li></ul>
+        <div class="hero-btns"><button class="explore" type="button" id="watch"><span aria-hidden="true">▶</span> Watch it played</button><button class="explore" type="button" id="explore">Explore the cards <span aria-hidden="true">↓</span></button></div>
+      </div>
       <div class="table-ui" id="tableUi">
         <div class="ctl l"><a href="#" data-play="newGame"><span aria-hidden="true">↻</span> New game</a><a href="#" data-play="customise"><span aria-hidden="true">🎨</span> Customise</a></div>
         <div class="ctl r"><a href="howtoplay/"><span aria-hidden="true">▶</span> Watch a video</a></div>
@@ -1898,7 +1900,7 @@ body.compact-head .ctl { display: none; }
     <div class="foot-row">
       <span>©2026 <a href="https://vilmarmorgan.com" target="_blank" rel="noopener">Vilmar Morgan LLC</a></span>
       <span class="legal"><a href="/terms/">Terms</a> · <a href="/privacy/">Privacy</a></span>
-      <span class="ver" title="Version of this page">1.30</span>
+      <span class="ver" title="Version of this page">1.31</span>
       <span class="made">Made with <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg> by Vilmar Morgan</span>
     </div>
   </footer>
@@ -1914,7 +1916,7 @@ body.compact-head .ctl { display: none; }
 <!-- Card Overlay (Two-Panel) -->
 <div class="overlay" id="overlay">
   <button class="overlay-close" id="overlayClose">&times;</button>
-  <a class="overlay-shop-btn" id="overlayShopBtn" href="https://shop.playpupcup.com/products/play-pupcup-game" rel="noopener">Buy Now →</a>
+  <a class="overlay-shop-btn" id="overlayShopBtn" href="https://shop.playpupcup.com/products/play-pupcup-game?variant=46863370289308" rel="noopener">Buy Now →</a>
   <div class="overlay-panels" id="overlayPanels">
 
     <!-- LEFT PANEL: Card image + info + boop -->
@@ -1967,7 +1969,7 @@ body.compact-head .ctl { display: none; }
   </div>
   <button class="vo-close" id="voClose" aria-label="Close"></button>
   <div class="vo-topbar">
-    <a class="vo-pill" href="https://shop.playpupcup.com/products/play-pupcup-game" rel="noopener">Buy Now →</a>
+    <a class="vo-pill" href="https://shop.playpupcup.com/products/play-pupcup-game?variant=46863370289308" rel="noopener">Buy Now →</a>
   </div>
   <button class="vo-arrow vo-arrow-prev" id="voArrowPrev" aria-label="Previous video">&#8249;</button>
   <button class="vo-arrow vo-arrow-next" id="voArrowNext" aria-label="Next video">&#8250;</button>
@@ -1987,7 +1989,7 @@ body.compact-head .ctl { display: none; }
 <div class="video-overlay" id="photoOverlay">
   <button class="vo-close" id="poClose" aria-label="Close"></button>
   <div class="vo-topbar">
-    <a class="vo-pill" href="https://shop.playpupcup.com/products/play-pupcup-game" rel="noopener">Buy Now →</a>
+    <a class="vo-pill" href="https://shop.playpupcup.com/products/play-pupcup-game?variant=46863370289308" rel="noopener">Buy Now →</a>
   </div>
   <button class="vo-arrow vo-arrow-prev" id="poArrowPrev" aria-label="Previous photo">&#8249;</button>
   <button class="vo-arrow vo-arrow-next" id="poArrowNext" aria-label="Next photo">&#8250;</button>
@@ -2006,7 +2008,7 @@ body.compact-head .ctl { display: none; }
 <!-- How to Play / FAQ Overlay -->
 <div class="howto-overlay" id="howtoOverlay">
   <button class="overlay-close howto-close" id="howtoClose" aria-label="Close">&times;</button>
-  <a class="howto-shop-btn" href="https://shop.playpupcup.com/products/play-pupcup-game" rel="noopener">Buy Now →</a>
+  <a class="howto-shop-btn" href="https://shop.playpupcup.com/products/play-pupcup-game?variant=46863370289308" rel="noopener">Buy Now →</a>
   <div class="howto-content" id="howtoContent">
 
     <div class="howto-left">
@@ -3192,7 +3194,7 @@ function buildMarketingPanel(rightEl, item) {
 
   const shopBtn = document.createElement('a');
   shopBtn.className = 'rp-shop-btn';
-  shopBtn.href = 'https://shop.playpupcup.com/products/play-pupcup-game';
+  shopBtn.href = 'https://shop.playpupcup.com/products/play-pupcup-game?variant=46863370289308';
   shopBtn.target = '_self';
   shopBtn.rel = 'noopener';
   shopBtn.textContent = 'Buy Now →';
@@ -3267,7 +3269,7 @@ function buildMarketingPanel(rightEl, item) {
 
   // ── 4. Banner ──
   const bannerSrc  = isSteal ? 'images/banner-steal.png.png' : isBlock ? 'images/banner-block.png.png' : 'images/banner-rule.png.png';
-  const bannerHref = (isRule || isPenalty || isPoint) ? 'https://shop.playpupcup.com/products/play-pupcup-game' : 'https://shop.playpupcup.com/products/play-pupcup-vip-pack'; // the VIP Pack's page, "coming soon" until the custom pack opens (Vilmar, 13 Dec 2026)
+  const bannerHref = (isRule || isPenalty || isPoint) ? 'https://shop.playpupcup.com/products/play-pupcup-game?variant=46863370289308' : 'https://shop.playpupcup.com/products/play-pupcup-vip-pack'; // the VIP Pack's page, "coming soon" until the custom pack opens (Vilmar, 13 Dec 2026)
   const bannerLink = document.createElement('a');
   bannerLink.className = 'rp-banner-link';
   bannerLink.href = bannerHref;
@@ -3305,7 +3307,7 @@ function openVideoLightbox(rightEl, videoSrc) {
 
   const shopBtn = document.createElement('a');
   shopBtn.className = 'rp-shop-btn';
-  shopBtn.href = 'https://shop.playpupcup.com/products/play-pupcup-game';
+  shopBtn.href = 'https://shop.playpupcup.com/products/play-pupcup-game?variant=46863370289308';
   shopBtn.target = '_self';
   shopBtn.rel = 'noopener';
   shopBtn.textContent = 'Buy Now →';
@@ -4600,7 +4602,7 @@ init();
   function fade(list, o) { o = Math.round(o * 1000) / 1000; for (var i = 0; i < list.length; i++) css(list[i], 'opacity', o); }
 
   // ── layout: measured once per screen size ──
-  var title = $('title'), l1 = title.children[0], l2 = title.children[1], floorShadow = $('floorShadow'), explore = $('explore'), heroCta = $('heroCta'), watch = $('watch'), heroFoot = $('heroFoot'), felt = $('felt'),
+  var title = $('title'), l1 = title.children[0], l2 = title.children[1], floorShadow = $('floorShadow'), explore = $('explore'), heroCta = $('heroCta'), watch = $('watch'), felt = $('felt'),
       tableUi = $('tableUi'), game = $('game'), boxView = $('boxView'), stage = $('stage'), island = $('island');
   var M = {};
   function isPhone() { return getComputedStyle(stage).getPropertyValue('--phone').trim() === '1'; } // set by the phone rules in the CSS
@@ -4630,24 +4632,12 @@ init();
     });
     return { l: l, r: r };
   }
-  // the hero's footer: on wider screens one line, its ends lined up with the title's letters (Vilmar, 2 Dec 2026);
-  // on phones, or where one line won't fit, the stacked footer at the page's edges
-  function heroFootLayout() {
-    var on = !M.phone;
-    heroFoot.classList.toggle('at-title', on);
-    if (!on) { heroFoot.style.left = ''; heroFoot.style.width = ''; heroFoot.classList.remove('one-line'); return; }
-    var ink = titleInk(); heroFoot.style.left = ink.l + 'px'; heroFoot.style.width = (ink.r - ink.l) + 'px';
-    heroFoot.classList.add('one-line');
-    if (heroFoot.scrollWidth > heroFoot.clientWidth + 1) heroFoot.classList.remove('one-line');
-  }
   function measure(again) {
     M.sp4 = cssPx('var(--sp-4)'); M.sp8 = cssPx('var(--sp-8)'); M.bob = cssPx('var(--sp-1-5)'); M.tau = ms('--dur-150');
     // the title: size LET'S PLAY to fit, then PUPCUP to the same width
     var probe = cssPx('var(--fs-10xl)');
-    stage.style.setProperty('--hero-foot-h', heroFoot.offsetHeight + 'px'); // Explore sits just above the hero's footer
     // desktop: LET'S PLAY / PUPCUP, PUPCUP set to the width of LET'S PLAY. Phones: LET'S / PLAY / PUP / CUP, each word to the full width
     M.phone = isPhone();
-    heroFootLayout(); stage.style.setProperty('--hero-foot-h', heroFoot.offsetHeight + 'px');
     var words = [].slice.call(title.querySelectorAll('.w')), lines = M.phone ? words : [l1, l2];
     title.classList.toggle('stacked', M.phone);
     title.style.setProperty('--tfs', probe + 'px');
@@ -4669,8 +4659,6 @@ init();
     M.titleFill = Math.min(1, f * lines[0].offsetWidth / availW); // 1 = every line full width; less = the stack had to shrink to fit the height
     title.style.setProperty('--tfs', (probe * f) + 'px');
     title.style.top = (top + (bottom - top - title.offsetHeight) / 2) + 'px';
-    var footH = heroFoot.offsetHeight; heroFootLayout(); // now with the title at its size
-    if (heroFoot.offsetHeight !== footH && !again) return measure(true); // one line or two changes the room: once more
     // the box in the hero stands over PUPCUP, its middle a little above that line's middle
     var line2Mid = M.phone ? title.offsetTop + title.offsetHeight * .56 : title.offsetTop + l2.offsetTop + l2.offsetHeight * .5; // shares of the title: phones, just below the middle of the stack
     M.heroY = line2Mid - innerHeight / 2;
@@ -4725,8 +4713,7 @@ init();
     css(title, 'opacity', titleO); css(title, 'transform', titleT);
     css(glass, 'opacity', titleO); css(glass, 'transform', titleT);
     var link = Math.min(wordsG, 1 - sine(seg(p, 0, .12)));
-    [explore, watch].forEach(function (b) { css(b, 'opacity', link); css(b, 'pointerEvents', link > .5 ? 'auto' : 'none'); });
-    css(heroFoot, 'opacity', link); css(heroFoot, 'pointerEvents', link > .5 ? 'auto' : 'none'); // the hero's footer goes with Explore
+    css(heroCta, 'opacity', link); css(heroCta, 'pointerEvents', link > .5 ? 'auto' : 'none'); // the facts and both buttons go together
     // the lid: the original flight (straight up off the box, then it tips back and flies away), now as one motion.
     // The two parts overlap, so the tip-back is already gathering speed while the lift is still easing off, and the
     // whole flight rides one easing curve from closed to out of view: no stop in the middle.
@@ -5006,24 +4993,8 @@ init();
   });
   explore.addEventListener('click', goExplore);
   watch.addEventListener('click', function () { if (!busy && !gridOn) openPlayClips(); }); // the play clips, straight from the first screen
-  // Scrolling down from the hero opens the box onto the cards (Vilmar, 2 Dec 2026): the practice game is How to Play's,
-  // in the header. Only at the very top: from the table, scrolling moves through the page as before
-  function atHero() { return !gridOn && scrollY < 2 && !document.querySelector('.video-overlay.active, .howto-overlay.active, .nav-menu.active'); } // not while a popup is over the hero
-  addEventListener('wheel', function (e) {
-    if (e.deltaY <= 0 || !atHero() || e.target.closest && e.target.closest('.nav-menu, .overlay, .video-overlay, .howto-overlay')) return;
-    e.preventDefault(); if (!busy) goExplore();
-  }, { passive: false });
-  var touchY = null;
-  addEventListener('touchstart', function (e) { touchY = atHero() ? e.touches[0].clientY : null; }, { passive: true });
-  addEventListener('touchmove', function (e) { // a swipe up on a phone, the same as scrolling down
-    if (touchY === null || !atHero() || e.target.closest && e.target.closest('.nav-menu, .overlay, .video-overlay, .howto-overlay')) return;
-    e.preventDefault();
-    if (!busy && touchY - e.touches[0].clientY > M.sp4) { touchY = null; goExplore(); }
-  }, { passive: false });
-  addEventListener('keydown', function (e) {
-    if (!/^(ArrowDown|PageDown| )$/.test(e.key) || !atHero() || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(document.activeElement.tagName)) return;
-    e.preventDefault(); if (!busy) goExplore();
-  });
+  // The box opens onto the cards only from the Explore the cards button (Vilmar, 13 Dec 2026: "let's not automate the
+  // transition ... Users will have to press a button"). Scrolling at the top scrolls the page, as anywhere else.
   $('back').addEventListener('click', goBack);
   $('pBack').addEventListener('click', function () { if (gridOn) goBack(); else if (!busy) glideTo(0); }); // phones: back to the hero (or out of the card grid)
   $('logo').addEventListener('click', function (e) { e.preventDefault(); if (gridOn) goBack(); else glideTo(0); });
