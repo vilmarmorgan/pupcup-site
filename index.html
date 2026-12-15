@@ -53,6 +53,7 @@
 
   :root {
     --card-w: 280px;
+    --card-round: .055; /* corners: a share of the card's width, as on the printed cards (a 63mm card, 3.5mm corners) */
     --card-h: 381px;
     --gap: 60px;
     --cell-w: calc(var(--card-w) + var(--gap));
@@ -185,7 +186,7 @@
   .card-inner {
     width: 100%;
     height: 100%;
-    border-radius: 16px;
+    border-radius: calc(var(--card-w) * var(--card-round)); /* a real card's corners, as on the spread (Vilmar, 15 Dec 2026) */
     overflow: hidden;
     cursor: pointer;
     background: transparent;
@@ -1708,7 +1709,7 @@ body.glass-on .title {
 /* the cards, spread out under the board, with a clearing for Explore the cards (Vilmar, 13 Dec 2026) */
 .spread { --spread-w: var(--w-80); --spread-tall: 4.4; position: relative; z-index: 1; height: calc(var(--spread-w) * var(--spread-tall)); margin-top: var(--sp-16); overflow-x: clip; } /* tall enough for a card above and below the clearing; not tied to the window's height, so it holds still */
 .spread-field { --card-ratio: 280 / 381; position: absolute; inset: 0; }
-.spread-card { position: absolute; left: calc(50% + var(--x)); top: calc(50% + var(--y)); width: var(--spread-w); aspect-ratio: var(--card-ratio); translate: -50% -50%; rotate: var(--rot); border-radius: var(--r-lg); box-shadow: var(--shadow-lg); object-fit: cover; user-select: none; -webkit-user-select: none; pointer-events: none; }
+.spread-card { position: absolute; left: calc(50% + var(--x)); top: calc(50% + var(--y)); width: var(--spread-w); aspect-ratio: var(--card-ratio); translate: -50% -50%; rotate: var(--rot); border-radius: calc(var(--spread-w) * var(--card-round)); box-shadow: var(--shadow-lg); object-fit: cover; user-select: none; -webkit-user-select: none; pointer-events: none; }
 .spread-btn { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; white-space: nowrap; }
 .board { position: relative; height: 100vh; height: 100dvh; margin-top: var(--sp-12); pointer-events: none; } /* as much room above the board as the row leaves below itself: twice the gap (Vilmar, 13 Dec 2026) */ /* room for the table, which is drawn by the scene above */
 /* the clips and what players say: one row to swipe, every piece the same size, about four and a half in view on a
@@ -1798,7 +1799,7 @@ body.glass-on .title {
 /* each card has two sides, so it can leave the box face down and turn over on the way */
 .gcard { position: absolute; left: 0; top: 0; perspective: var(--w-7xl); will-change: transform; }
 .flip { position: absolute; inset: 0; transform-style: preserve-3d; }
-.side { position: absolute; inset: 0; border-radius: var(--r-2xl); overflow: hidden; box-shadow: var(--shadow-2xl); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.side { position: absolute; inset: 0; border-radius: calc(var(--card-w) * var(--card-round)); overflow: hidden; box-shadow: var(--shadow-2xl); backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .side.down { transform: rotateY(180deg); }
 .side img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
 .floorshadow { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; border-radius: 50%;
@@ -3889,18 +3890,33 @@ function updateVoBottom() {
 // (a fixed seed). Site 1.38: it is laid once per page load and then held (on a phone the browser's bar coming and going
 // resizes the window, and the spread was changing under his finger); each card is placed from the section's middle, so
 // the clearing keeps its room whatever the window does afterwards. Cards twice the size, half as many, spread wider.
-const SPREAD_TURN = 75, SPREAD_COVER = 1.1, SPREAD_TRIES = 40, SPREAD_BLEED = .4; // degrees either way; cards per card-sized piece of the section; places tried for each card; the share of an upright card's width that may run off a side
+const SPREAD_TURN = 75, SPREAD_COVER = 1.1, SPREAD_TRIES = 120, SPREAD_BLEED = .4, SPREAD_GROW = 1, SPREAD_FEW = 1.3; // degrees either way; cards per card-sized piece of the section; places tried for each card; the share of an upright card's width that may run off a side; how much bigger the cards may get when there are fewer of them; and how much more closely they lie then (fewer cards leave bigger holes)
 function buildSpread() {
   const field = document.getElementById('spreadField'), btn = document.getElementById('explore');
   if (!field || !btn || field.childElementCount) return; // laid once
   let seed = 20261213; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const all = (CARD_DATA[currentClass] || []).filter(i => i.type === 'card' && i.image);
-  const W = field.clientWidth, H = field.clientHeight, cw = cssSize(getComputedStyle(field).getPropertyValue('--spread-w')), ch = cw * CARD_H / CARD_W;
-  const f = field.getBoundingClientRect(), b = btn.getBoundingClientRect(), pad = cssSize('var(--sp-10)');
+  let cw = cssSize(getComputedStyle(field).getPropertyValue('--spread-w')), ch = cw * CARD_H / CARD_W;
+  const pad = cssSize('var(--sp-10)'), W = field.clientWidth;
+  // Site 1.40 (Vilmar, 15 Dec 2026): no more cards than the canvas has places on screen, so every card in the spread
+  // flies to a place in view when Explore the cards opens it and none is left behind to fade away. With fewer cards the
+  // section gets shorter (room for a whole card above and below the clearing), so they cover it closely: no big gaps.
+  // The cards keep their size (SPREAD_GROW 1; Vilmar, 15 Dec 2026: bigger cards were too big).
+  const places = pupCanvas.places(), sec = document.getElementById('spread');
+  if (places < Math.round(W * field.clientHeight / (cw * ch) * SPREAD_COVER)) {
+    const k = CARD_H / CARD_W, clear = btn.offsetHeight + pad * 2, room = 2.4; // cards * w * kw = COVER * W * (clear + room * kw), for w (room: a turned card above and below, with space to move)
+    const cover = SPREAD_COVER * SPREAD_FEW, a = places * k, bq = cover * W * room * k, c = cover * W * clear;
+    const fit = (bq + Math.sqrt(bq * bq + 4 * a * c)) / (2 * a);
+    cw = Math.round(Math.min(Math.max(cw, fit), cw * SPREAD_GROW)); ch = cw * k;
+    sec.style.setProperty('--spread-w', cw + 'px');
+    const tall = Math.max(clear + ch * room, places * cw * ch / (W * cover));
+    if (tall < field.clientHeight) sec.style.height = Math.round(tall) + 'px';
+  }
+  const H = field.clientHeight, f = field.getBoundingClientRect(), b = btn.getBoundingClientRect();
   const zone = { l: b.left - f.left - pad, r: b.right - f.left + pad, t: b.top - f.top - pad, b: b.bottom - f.top + pad }; // the clearing: the button and the room around it
   // how many: a share of the section's area, in cards. Each is put where it is farthest from the ones already down
   // (the best of SPREAD_TRIES places), so they spread out instead of bunching.
-  const spots = [], count = Math.round(W * H / (cw * ch) * SPREAD_COVER);
+  const spots = [], count = Math.min(Math.round(W * H / (cw * ch) * SPREAD_COVER), places);
   for (let n = 0; n < count; n++) {
     let best = null, bd = -1;
     for (let tries = 0; tries < SPREAD_TRIES; tries++) {
@@ -4713,18 +4729,28 @@ function initNavMenu() {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 }
 
+const HALF_IN_VIEW = .5; // a place counts as on screen when at least this share of its card shows
 // The canvas is the third part of the one page: built the first time Explore the cards opens it (the journey's script).
 let canvasStarted = false;
 window.pupCanvas = {
   start() { if (canvasStarted) return false; canvasStarted = true; loadClass(currentClass, true); window.addEventListener('resize', () => render()); return true; },
   cells() { return [...cells.values()]; },
+  // The canvas's places that will be at least half on screen when it opens (its first place sits at the screen's middle).
+  places() {
+    const vw = innerWidth, vh = innerHeight, seen = (a, size, view) => Math.max(0, Math.min(a + size, view) - Math.max(a, 0)) / size;
+    let n = 0;
+    for (let c = -12; c <= 12; c++) for (let r = -12; r <= 12; r++)
+      if (seen(vw / 2 + c * CELL_W, CARD_W, vw) * seen(vh / 2 + r * CELL_H, CARD_H, vh) >= HALF_IN_VIEW) n++;
+    return n;
+  },
   // Seats the given cards (by image) in the places in view nearest to where each one is (x, y on screen), so the spread's
   // own cards are the canvas's cards there. pageY: how far the page is from its top now (the canvas stands at the top).
   // Returns, for each card, its place as it will be on screen ({c, x, y, w, h}), or null when no place in view is left.
   seat(want, pageY) {
     const N = allItemsPool.length, slot = key => { const [c, r] = key.split(',').map(Number); return (pmod(r, 5) * 8 + pmod(c, 8)) % N; };
     const at = k => { const r = cells.get(k).getBoundingClientRect(); return { x: r.left, y: r.top + pageY, w: r.width, h: r.height }; };
-    const inView = q => q.x + q.w > 0 && q.x < innerWidth && q.y + q.h > 0 && q.y < innerHeight, whole = q => q.x >= 0 && q.x + q.w <= innerWidth && q.y >= 0 && q.y + q.h <= innerHeight;
+    const part = q => Math.max(0, Math.min(q.x + q.w, innerWidth) - Math.max(q.x, 0)) * Math.max(0, Math.min(q.y + q.h, innerHeight) - Math.max(q.y, 0)) / (q.w * q.h);
+    const inView = q => part(q) >= HALF_IN_VIEW, whole = q => q.x >= 0 && q.x + q.w <= innerWidth && q.y >= 0 && q.y + q.h <= innerHeight; // never a sliver at the edge
     const open = [...cells.keys()].map(k => ({ k, q: at(k) })).filter(o => inView(o.q)), taken = new Set(), got = want.map(() => null);
     for (const pass of [whole, inView]) want.forEach((w, i) => { // places wholly on screen first, then the ones part off it
       if (got[i]) return; let best = null, bd = Infinity;
@@ -5040,6 +5066,16 @@ init();
     await tween(ms('--dur-1000') * 2.5, function (t) { S.p = sine(t); });
     land();
   }
+  // Back from the board (Site 1.40; Vilmar, 15 Dec 2026: "when you click Exit the box transitions back to closed box"):
+  // How to Play's flight played backwards. The table is lifted off its section into the flight layer, the page goes to
+  // its top behind it (the same picture), and the table rises back into the open box, which closes and floats in the hero.
+  async function goHome() {
+    if (busy || gridOn) return;
+    busy = true; S.g = 0; S.p = 1; flight(true); scrollTo(0, 0); render(1, 0, performance.now());
+    await tween(ms('--dur-1000') * 2.5, function (t) { S.p = 1 - sine(t); });
+    S.p = 0; flight(false); busy = false; render(0, 0, performance.now());
+  }
+  function home() { if (gridOn) goBack(); else if (busy) return; else if (atBoard()) goHome(); else glide(0); } // the pill's Back and the logo
   // a short glide of the page for the header's own buttons (never from scrolling)
   function glide(y) { var from = scrollY; return tween(ms('--dur-1000'), function (t) { scrollTo(0, lerp(from, y, sine(t))); }); }
   var REST_AT = .15; // a share of the screen: how far the page moves before the scene rests
@@ -5152,6 +5188,7 @@ init();
     from.forEach(function (c, i) { var q = seats[i]; if (q) flights.push({ n: copyCard(q), c: c, q: q, x0: c.x - q.w / 2, y0: c.y - q.h / 2, s0: c.w / q.w }); });
     flights.forEach(function (f) { [].forEach.call(f.n.querySelectorAll('img'), function (im) { im.loading = 'eager'; }); }); // the copy's picture is wanted now, not when it scrolls into view // a card with no place in view stays where it is, under the veil
     var lead = .3 / Math.max(1, flights.length);
+    flights.forEach(function (f, i) { f.n.style.zIndex = cards.indexOf(f.c.n) + 1; }); // stacked as in the spread
     flights.forEach(function (f, i) { f.delay = i * lead; cardMove(f, f.x0, f.y0, f.c.rot, f.s0, 0, true); f.c.n.style.visibility = 'hidden'; }); // the copy stands exactly on its card and takes over
     var moved = false;
     function under() { if (moved) return; moved = true; scrollTo(0, 0); S.p = 0; S.g = 1; render(0, 1, performance.now()); } // behind the veil: the page goes to its top, the first screen cleared
@@ -5177,6 +5214,9 @@ init();
       var f = { n: copyCard(q), q: q, home: h || null }; cardMove(f, q.x, q.y, 0, 1, 0, true); return f;
     });
     var going = flights.filter(function (f) { return f.home; }), lead = .2 / Math.max(1, going.length), moved = false;
+    // each copy flies home at the spread's own stacking, so the cards laid last (the rule, steal and block on top) are on
+    // top the whole way and nothing jumps in front when the copies give way to the spread (Vilmar, 15 Dec 2026)
+    going.forEach(function (f) { f.n.style.zIndex = cards.indexOf(f.home) + 1; });
     going.forEach(function (f, i) { f.delay = i * lead; });
     function under() { // behind the veil: the canvas hands the page back, standing at the spread
       if (moved) return; moved = true; cardsOn(false); S.p = 0; S.g = 0;
@@ -5319,8 +5359,8 @@ init();
   // The box opens onto the cards only from the Explore the cards button (Vilmar, 13 Dec 2026: "let's not automate the
   // transition ... Users will have to press a button"). Scrolling at the top scrolls the page, as anywhere else.
   $('back').addEventListener('click', goBack);
-  $('pBack').addEventListener('click', function () { if (gridOn) goBack(); else if (!busy) glide(0); }); // back to the first screen, from the board or the card grid
-  $('logo').addEventListener('click', function (e) { e.preventDefault(); if (gridOn) goBack(); else if (!busy) glide(0); });
+  $('pBack').addEventListener('click', home); // back to the first screen: from the card grid, from the board (the box closes), or from anywhere else
+  $('logo').addEventListener('click', function (e) { e.preventDefault(); home(); });
   addEventListener('keydown', function (e) { // Escape closes a card's popup first; only with nothing open does it leave the canvas
     if (e.key === 'Escape' && gridOn && !document.querySelector('.overlay.active:not(.pup-lick-pause), .howto-overlay.active, .video-overlay.active, .nav-menu.active')) goBack();
   }, true);
